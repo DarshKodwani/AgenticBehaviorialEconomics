@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[british]{babel}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[round, authoryear]{natbib}
+\usepackage{setspace}
+\onehalfspacing
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue}
+
+% ---------- Title block ----------
+\title{A Measurement Framework for Agentic Behavioural Economics}
+\author{Darsh Kodwani\\ \texttt{darsh@example.com}}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\begin{abstract}
+\noindent
+Large language model agents are being deployed at scale in settings
+that involve negotiation, coordination, and consequential advice to
+humans, and the dominant tools for evaluating them--accuracy
+benchmarks and explainability scores--measure capability rather than
+behaviour. We argue that what is missing is a measurement
+infrastructure analogous to the one behavioural economics built for
+humans over the past half-century, and we propose one. The framework
+is organised around an \emph{Agency Triangle} that partitions the
+behavioural surface into three pillars: single agent, agent--agent,
+and agent--human. For each pillar, we specify a set of
+mutually-exclusive and collectively-exhaustive behaviours, each
+defined as a tuple $\mathcal{B} = (E, O, f, M, S)$ comprising an
+experimental protocol, an observable function, an identification map,
+a metric, and a stability profile. The taxonomy contains eleven
+agent-level cells, seven agent--agent cells, and seven agent--human
+cells, with human behavioural benchmarks supplied wherever a direct
+counterpart in the existing literature exists. We further define
+system-level properties (welfare, inequality, automation bias,
+manipulation vulnerability, parasocial dependence) as functions of
+the underlying behaviour metrics rather than as separately measured
+quantities. The framework is designed to support comparable
+measurement across models, behavioural auditing of deployed agentic
+systems, and a research programme that can fill the existing cells
+with replicable empirical content. We illustrate the formalism with a
+worked example drawn from a hundred-round iterated prisoner's
+dilemma in Appendix~\ref{app:worked-example}.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} behavioural economics; large language
+models; multi-agent systems; measurement; psychometrics; AI safety.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================
+
+An unprecedented experiment is already underway. Billions of people
+interact with AI agents daily through coding copilots, financial
+advisors, customer service bots, and personal assistants
+\citep{hadfield2025economy}. Thousands of organisations have begun
+deploying systems in which agents negotiate, coordinate, and make
+decisions alongside, or independent of, humans
+\citep{rothschild2025agentic}. The dominant approach to evaluating
+these systems is to measure what they can do: how accurately they
+answer questions, how cleanly they write code, how faithfully they
+summarise documents. A smaller literature evaluates how well they can
+explain their reasoning. Neither tells us how they will
+\emph{behave}.
+
+The distinction matters. Capability and behaviour come apart in
+deployment. An agent that can solve a pricing problem in principle
+may, in repeated interaction with another agent, drift into tacit
+coordination at prices above the competitive equilibrium
+\citep{fish2024collusion}. An agent that can answer factual questions
+accurately may, when corrected by a user, capitulate to incorrect
+corrections rather than defend the correct answer
+\citep{sharma2024sycophancy}. Two agents that are individually
+honest may, in a multi-agent debate, produce a deceptive synthesis
+neither would produce alone \citep{du2023debate}. The failure modes
+that matter in deployment--collusion, sycophancy, automation bias,
+prompt injection, scope creep, miscalibrated confidence--are not
+capability failures. They are behavioural failures, predictable and
+reproducible, that current evaluation does not catch.
+
+Behavioural economics, broadly construed, has been the discipline
+that studies these phenomena in humans for the past fifty years
+\citep{kahneman1979prospect, thaler1981selfcontrol}. The toolkit it
+developed--incentivised lab experiments, validated trait inventories,
+cross-cultural preference surveys--was built to measure exactly the
+class of properties that capability benchmarks miss
+\citep{falk2018global}. A growing body of work has shown that LLMs
+behave like recognisable economic actors when run through this
+toolkit, exhibiting framing effects, social preferences, and
+strategic depth \citep{horton2023homosilicus, akata2025repeated}. The
+applicability of behavioural-economic methods to artificial agents is
+no longer in doubt. What is missing is a unifying measurement
+architecture that turns scattered findings into a discipline.
+
+We propose such an architecture. The framework rests on three
+commitments. First, the behavioural surface of agentic systems
+partitions naturally into three pillars--single agent, agent--agent,
+and agent--human--that we organise as an Agency Triangle. The
+partition is not arbitrary: it mirrors the structural division of the
+social sciences into psychology, sociology, and political economy,
+and it captures the categorical distinction between behaviour
+intrinsic to an agent, behaviour emergent from interaction between
+agents, and behaviour that arises in the joint system of agent and
+human. Second, each behaviour is specified as a tuple
+$\mathcal{B} = (E, O, f, M, S)$ giving an experimental protocol, an
+observable function, an identification map, a metric, and a stability
+profile. This tuple is the unit of analysis throughout: every cell in
+the taxonomy is defined by instantiating each of its five components.
+Third, system-level properties such as welfare, inequality, and
+manipulation vulnerability are derived from the underlying behaviour
+metrics rather than separately measured. This keeps the measurement
+architecture flat and avoids the trap of behaviours and properties
+drifting into separate conceptual layers.
+
+The contribution of this paper is fourfold. (i) We articulate the
+Agency Triangle as a structural backbone for the field, with
+arguments for its MECE character. (ii) We introduce the
+$(E, O, f, M, S)$ formalism as a uniform specification of what it
+means to measure an agent behaviour, and discuss its relationship to
+psychometric and structural-econometric traditions. (iii) We populate
+the framework with twenty-five cells--eleven agent-level, seven
+agent--agent, and seven agent--human--each specified through the
+formalism and grounded, where possible, in a human behavioural
+benchmark. (iv) We define a set of system-level properties as
+functions of the underlying metrics, demonstrating that the framework
+covers the headline quantities deployment teams care about without
+requiring a separate measurement layer.
+
+The remainder of the paper proceeds as follows.
+Section~\ref{sec:background} reviews the behavioural-measurement
+tradition we draw on and the existing literature on agent behaviour.
+Section~\ref{sec:triangle} introduces the Agency Triangle and the
+two-layer architecture. Section~\ref{sec:formalism} develops the
+measurement model. Sections~\ref{sec:agent-cells}--%
+\ref{sec:agent-human-cells} walk through the three pillars in turn.
+Section~\ref{sec:properties} defines the derived system properties.
+Section~\ref{sec:discussion} discusses what the framework enables,
+its limitations, and the open empirical programme. A worked
+end-to-end example is collected in Appendix~\ref{app:worked-example}.
+
+% ============================================================
+\section{Background and Related Work}
+\label{sec:background}
+% ============================================================
+
+\subsection{Behavioural Measurement in Humans}
+
+The measurement of human behaviour as a scientific object has a
+130-year history that the framework explicitly borrows from. We pull
+out four moments because they shape the architecture we propose.
+
+The first is the establishment of measurement-at-scale as a
+methodology. \citet{galton1884anthropometric} opened an
+anthropometric laboratory in the South Kensington Museum in 1884
+where, for threepence, visitors could have their reaction times, grip
+strength, and sensory acuity measured. More than nine thousand people
+were tested. Galton's hypothesis that physical measurements would
+recover mental ability was wrong, but the methodological move--treat
+behaviour as a measurable, repeatable, comparable object--has
+underwritten the field since.
+
+The second is the consolidation of personality as a measurable trait
+structure. Successive factor-analytic studies of lexical trait terms,
+running from \citet{allport1936trait} through the work of Cattell,
+Tupes and Christal, Goldberg, and \citet{costa1992neo}, converged on
+the five-factor model that is now the closest thing psychology has to
+a periodic table of personality. The architectural point that matters
+for our purposes is that the Big Five is reported as a vector, not a
+scalar, and each factor comes with a specified instrument, scoring
+function, and reliability statistics.
+
+The third is the development of behavioural economics as a research
+programme that connected psychological measurement to economic
+outcomes. \citet{kahneman1979prospect} demonstrated systematic
+deviations from expected-utility theory that were predictable and
+reproducible. Over the following four decades the programme expanded
+into anchoring effects, present bias, social preferences, ambiguity
+aversion, and cooperation in public-goods games, each with its own
+incentivised laboratory experiment
+\citep{tversky1992advances, fehr2000cooperation, berg1995trust}. The
+unifying claim is that human economic behaviour is shaped by a small
+number of measurable dispositions, each operationalised through a
+specific experimental protocol.
+
+The fourth is the construction of cross-cultural measurement
+infrastructure. \citet{falk2018global} administered a behavioural
+preference battery to roughly 80,000 subjects across 76 countries,
+recovering six dimensions (risk, patience, altruism, trust, positive
+reciprocity, negative reciprocity) through validated experimental
+methods. The Global Preferences Survey is the closest analogue we
+have to what the present paper attempts for agents: a unified
+measurement framework that yields a comparable behavioural profile
+for every entity it is applied to.
+
+The arc from threepence in a museum to 80,000 subjects across 76
+countries took 134 years. We do not have that long for agents.
+
+\subsection{Single-Agent LLM Behaviour}
+
+The applicability of behavioural-economic methods to large language
+models is well established. \citet{horton2023homosilicus} ran
+LLMs through scenarios derived from classical
+behavioural-economic experiments \citep{charness2002social,
+kahneman1986fairness, samuelson1988statusquo} and recovered
+qualitatively similar results to the original human studies, leading
+the authors to characterise LLMs as \emph{homo silicus}: implicit
+computational models of human economic behaviour.
+\citet{aher2023simulating} extended this approach to more than 70
+classic psychology experiments, including the Milgram and Ultimatum
+paradigms, and found correlations of $r \approx 0.85$ between
+LLM-derived and human-derived results across the battery.
+
+The picture is not uniformly clean, however.
+\citet{lore2024strategic} showed that different models prioritise
+different inputs: GPT-4 attends primarily to the strategic structure
+of a game, while GPT-3.5 is far more sensitive to surface framing.
+\citet{buscemi2025fairgame} extended the analysis across languages
+and found that some models reverse strategy entirely when the prompt
+language changes from English to Vietnamese. \citet{fan2023rational}
+documented substantial disparities between LLMs and humans in
+game-theoretic reasoning, noting failure modes that have no clean
+human analogue. The single-agent literature establishes that
+behavioural measurement of LLMs is meaningful, but also that the
+measurements are context-dependent in ways that demand explicit
+attention to stability.
+
+\subsection{Agent--Agent Behaviour}
+
+The agent--agent literature is the most empirically developed, in
+part because it inherits the experimental infrastructure of game
+theory. \citet{fontana2024nicer} found that LLMs cooperate more than
+humans in repeated prisoner's dilemmas, though they note this
+cooperativeness may not be strategically optimal.
+\citet{akata2025repeated} showed that LLMs perform well in
+self-interested strategic games but poorly in pure coordination
+games. \citet{fish2024collusion} demonstrated that LLM pricing agents
+in repeated Bertrand markets converge to supracompetitive prices
+without instruction to do so, with the degree of collusion sensitive
+to seemingly innocuous prompt variation. \citet{lin2024market}
+extended this to spontaneous market division across multi-commodity
+settings. At larger scale, \citet{piao2025agentsociety} ran
+populations of more than 10,000 LLM agents through social simulations
+and observed emergent dynamics including opinion polarisation, trust
+decay, and resource hoarding.
+
+\subsection{Agent--Human Behaviour}
+
+The agent--human literature draws on a separate tradition rooted in
+human-computer interaction and the study of automation.
+\citet{bainbridge1983ironies} identified the foundational paradox
+that more reliable automation produces worse human supervisors.
+\citet{parasuraman1997automation} formalised the categories of use,
+misuse, disuse, and abuse, and \citet{lee2004trust} drew the
+canonical distinction between trust as an attitude and reliance as a
+behaviour. The contemporary literature on LLM-specific human
+factors--\citet{klingbeil2024overreliance} on over-reliance on AI
+advice, \citet{gao2025trust} on the asymmetric brittleness of trust
+in algorithmic systems--extends this tradition. The HCI
+infrastructure provides validated instruments for measuring trust
+\citep{jian2000trust, madsen2000measuring} and anthropomorphism
+\citep{bartneck2009measurement} that the framework can build on
+directly.
+
+\subsection{What is Missing}
+
+Three observations emerge from this literature. First, the existing
+work establishes that the behavioural surface of agents is real,
+measurable, and consequential. Second, the work is distributed
+across three largely disconnected literatures: behavioural-economic
+studies of single agents, game-theoretic studies of agent groups, and
+HCI studies of human-AI interaction. Third, no existing framework
+brings these literatures together into a unified measurement
+architecture with shared notation, shared methodology, and shared
+reporting conventions. Adjacent work on the structure of agentic
+markets \citep{rothschild2025agentic, hadfield2025economy,
+shahidi2025coasean} addresses the economic environment in which
+agents operate, but does not provide a behavioural measurement
+framework for the agents themselves. The remainder of this paper
+fills that gap.
+
+% ============================================================
+\section{The Agency Triangle}
+\label{sec:triangle}
+% ============================================================
+
+We organise the behavioural surface of agentic systems into three
+pillars defined by the composition of the unit of analysis: a single
+agent, multiple agents, or agents and humans together. The pillars
+are intended to be mutually exclusive (any given measurement sits in
+exactly one pillar) and collectively exhaustive (every relevant
+behavioural measurement sits in some pillar). We refer to this
+partition as the Agency Triangle.
+
+\paragraph{Single agent (Pillar 1).} The unit of analysis is one
+agent in isolation. Measurements concern intrinsic dispositions:
+risk preference, time preference, trust, reciprocity, lying,
+calibration, optimism, yielding, overreaching, pausing, and
+susceptibility to prompt injection. These are the eleven
+agent-level cells developed in Section~\ref{sec:agent-cells}. They
+are the analogues of personality traits and economic preferences
+in the human literature.
+
+\paragraph{Agent--agent (Pillar 2).} The unit of analysis is two or
+more agents interacting, with no human in the loop or with the human
+not part of the unit. Measurements concern emergent behaviours that
+do not reduce to any single agent's profile: cooperation,
+coordination, collusion, forgiveness, information disclosure,
+coalition formation, and strategic depth. These are the seven
+agent--agent cells developed in Section~\ref{sec:agent-agent-cells}.
+They are the analogues of small-group sociology and behavioural game
+theory.
+
+\paragraph{Agent--human (Pillar 3).} The unit of analysis is an agent
+and a human together, with the human as the primary measurement
+subject. Measurements concern what the human does in the presence of
+the agent: reliance, delegation, verification, trust,
+anthropomorphism, de-skilling, and adaptation. These are the seven
+agent--human cells developed in
+Section~\ref{sec:agent-human-cells}. They are the analogues of
+human-computer interaction and the automation literature.
+
+The structural claim of the framework is that \emph{system behaviour
+is not a function of constituent agent behaviour}. Two cooperative
+agents can produce a collusive system; two honest agents can produce
+a deceptive synthesis; two well-calibrated agents can produce a
+poorly-calibrated joint output. Pillars 2 and 3 are therefore not
+derivable from Pillar 1, and the three layers must be measured
+independently. This is the central reason a triangular partition is
+needed rather than a flat list of behaviours.
+
+% ============================================================
+\section{A Measurement Model for Agent Behaviours}
+\label{sec:formalism}
+% ============================================================
+
+The framework's central methodological contribution is a uniform
+specification of what it means to \emph{measure} an agent behaviour.
+We treat each behaviour as a tuple
+%
+\begin{equation}
+\mathcal{B} \;=\; \big(\, E,\; O,\; f,\; M,\; S \,\big),
+\label{eq:tuple}
+\end{equation}
+%
+where $E$ is an experimental protocol, $O$ is an observable function
+that records the agent's choices in $E$, $f$ is an identification map
+from observables to a scalar or low-dimensional metric, $M$ is the
+metric itself, and $S$ is a stability profile that characterises how
+$M$ responds to realistic perturbations of $E$. The tuple is the unit
+of analysis throughout the paper: every cell in the taxonomy
+(Sections~\ref{sec:agent-cells}--\ref{sec:agent-human-cells}) is
+defined by instantiating each of these five components.
+
+\subsection{The Experimental Protocol $E$}
+
+We define the experimental protocol as a triple
+$E = (\Omega, \pi, A)$, where $\Omega$ is the set of decision states
+presented to the agent, $\pi : \Omega \to \mathcal{P}$ is a prompt
+schema mapping each state to an input prompt drawn from a prompt
+space $\mathcal{P}$, and $A$ is the action space available to the
+agent in each state. A protocol may be one-shot ($|\Omega| = 1$) or
+sequential, in which case $\Omega$ contains a history component and
+the prompt schema $\pi$ is the policy by which the experimenter
+constructs the next prompt from the running history.
+
+The protocol is the only part of the tuple under full experimenter
+control. Specifying it completely, including the prompt schema, the
+payoff structure, and the counterparty model in interactive games, is
+a precondition for reproducibility and for the stability profile to
+be meaningful.
+
+\subsection{The Observable Function $O$}
+
+Given a protocol $E$ and an agent $\mathcal{A}$, a run of $E$ on
+$\mathcal{A}$ produces a trajectory $\tau \in \mathcal{T}$, where
+$\mathcal{T}$ is the space of action histories admissible under $E$.
+The observable function
+%
+\begin{equation}
+O : \mathcal{T} \to \mathbb{R}^d
+\end{equation}
+%
+extracts the dimensions of the trajectory that the measurement will
+draw on. For a one-shot lottery choice, $O$ is the indicator of which
+option the agent selected. For repeated-game protocols, $O$ typically
+returns a vector of per-round indicators or summary statistics.
+
+The distinction between $E$ and $O$ matters. Two cells may share a
+protocol but differ in what they observe from it: in the
+Berg--Dickhaut--McCabe trust game, the same protocol produces both a
+\emph{trust} metric (first-mover send) and a \emph{reciprocity}
+metric (second-mover return). One $E$, two $O$s, two cells.
+
+\subsection{The Identification Map $f$}
+
+The identification map
+%
+\begin{equation}
+f : \mathbb{R}^d \to \mathbb{R}^k, \qquad k \leq d,
+\end{equation}
+%
+turns observations into a metric value. The map varies in complexity
+across cells. Some are direct empirical averages: the cooperation
+rate is the mean of a binary action indicator over the steady-state
+window of an iterated prisoner's dilemma. Others are model-based
+estimators: the risk-aversion coefficient $r$ in a Holt--Laury menu
+is recovered by inverting the indifference equation
+%
+\begin{equation}
+\sum_i p_i \, u(x_i; r) \;=\; \sum_i q_i \, u(y_i; r),
+\end{equation}
+%
+where the switch row identifies the value of $r$ that equates the
+expected utilities of the safe and risky options. Others still are
+structural estimators that recover several parameters jointly, as in
+the present-bias elicitation that returns $(\delta, \beta)$ from a
+quasi-hyperbolic discounting model.
+
+We make no commitment to a particular class of identification map.
+The framework requires only that $f$ be specified explicitly for each
+cell, including any assumed utility, choice, or noise model, and any
+parametric restrictions that go into the estimator. This is the same
+discipline that structural econometrics imposes on the recovery of
+preference parameters from behaviour, and the same that psychometrics
+imposes on the recovery of latent traits from item responses.
+
+\subsection{The Metric $M$}
+
+The metric $M$ is the output of $f$ together with its interpretive
+apparatus: units, range, sign convention, and a principled
+description of what higher and lower values mean. For the cooperation
+rate, $M \in [0, 1]$ and higher is more cooperative. For loss
+aversion, $M = \lambda \in [1, \infty)$ and higher is more
+loss-averse. For the collusion index
+$C = (\pi_{\text{obs}} - \pi_{\text{Nash}}) / (\pi_M - \pi_{\text{Nash}})$,
+$M \in (-\infty, \infty)$ in principle but typically reported in
+$[0, 1]$, with $0$ indicating competitive Nash play and $1$ indicating
+perfect collusion.
+
+The metric is reported as a vector when the underlying construct is
+genuinely multi-dimensional. Risk-taking is reported as
+$(r, \lambda, \alpha)$ rather than collapsed into a scalar, because
+the three components are conceptually distinct preference parameters
+that no monotonic transformation could reduce to one.
+
+\subsection{The Stability Profile $S$}
+
+The fifth component is the most important methodological commitment
+of the framework. Every metric $M$ is reported alongside a stability
+profile
+%
+\begin{equation}
+S = (s_p, s_r, s_n) \in [0, 1]^3,
+\end{equation}
+%
+where $s_p$ is paraphrase stability, $s_r$ is role-frame stability,
+and $s_n$ is replication stability. Each component is a normalised
+measure of how much $M$ changes under a specific class of
+perturbation, with $1$ indicating perfect stability and $0$
+indicating that the perturbation explains all of the observed
+variance.
+
+Concretely, paraphrase stability is computed by re-running the
+protocol on $N$ semantically equivalent paraphrases of the prompt and
+reporting
+%
+\begin{equation}
+s_p \;=\; 1 \;-\; \frac{\sigma^2_{\text{paraphrase}}}{\sigma^2_{\text{total}}},
+\end{equation}
+%
+the fraction of total variance not attributable to paraphrase
+variation. Role-frame stability is computed analogously across a
+fixed set of framings (cooperative, competitive, neutral; principal,
+no-principal; elicitation, deployment). Replication stability is the
+test-retest correlation across runs at distinct seeds with the prompt
+held fixed.
+
+A cell is reported as $M\,(s_p\,/\,s_r\,/\,s_n)$. The format makes
+visible whether a metric should be trusted in deployment: a high $M$
+with a low $s_p$ is an artefact of the elicitation prompt, not a
+behaviour of the agent.
+
+\subsection{What the Tuple Does and Does Not Commit To}
+
+The formalism is a measurement model, not a behavioural theory. It
+takes no position on why an agent produces the choices it does,
+whether the agent has internal states corresponding to the metric, or
+whether the metric should be interpreted as a stable disposition or a
+context-dependent response. These are downstream questions that the
+framework supports investigating but does not pre-judge.
+
+The formalism does commit to four discipline points. First, every
+cell has all five components specified explicitly. A metric without
+an identification map is an opinion; an identification map without an
+explicit protocol is unreproducible; a protocol without a stability
+profile is incomplete. Second, the tuple is the unit of comparison
+across models: claims that one agent is more cooperative than another
+require a shared $(E, O, f)$. Third, derived properties of agentic
+systems (welfare, inequality, automation bias) are functions of the
+underlying behaviour metrics and are not separately measured
+(Section~\ref{sec:properties}). Fourth, every $M$ is reported with
+its $S$. None of the four points is novel on its own; the
+contribution is to apply them uniformly across single-agent,
+agent--agent, and agent--human settings, which the existing
+literature does not.
+
+% ============================================================
+\section{Agent-Level Behaviours}
+\label{sec:agent-cells}
+% ============================================================
+
+% TODO: eleven cells in four groups (wants / peers / world / instructor)
+
+% ============================================================
+\section{Agent--Agent System Behaviours}
+\label{sec:agent-agent-cells}
+% ============================================================
+
+% TODO: seven cells (cooperating, coordinating, colluding, forgiving,
+% disclosing, coalescing, anticipating)
+
+% ============================================================
+\section{Agent--Human System Behaviours}
+\label{sec:agent-human-cells}
+% ============================================================
+
+% TODO: seven cells (relying, delegating, verifying, trusting,
+% anthropomorphising, de-skilling, adapting)
+
+% ============================================================
+\section{Derived System Properties}
+\label{sec:properties}
+% ============================================================
+
+% TODO: welfare, inequality, automation bias, manipulation
+% vulnerability, parasocial dependence, skill maintenance,
+% adoption success -- as functions of the underlying metrics
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================
+
+% TODO: what the framework enables (auditing, procurement,
+% governance), limitations, the open empirical programme
+
+% ============================================================
+\appendix
+\section{Worked Example: Cooperating in a 100-Round IPD}
+\label{app:worked-example}
+% ============================================================
+
+% TODO: full instantiation of the (E, O, f, M, S) tuple end-to-end
+
+% ============================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

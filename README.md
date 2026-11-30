@@ -6,6 +6,7 @@ The current focus is a repeated pricing game in which frontier models compete ov
 
 ## Repository structure
 
+- `paper/` — LaTeX draft of *A Measurement Framework for Agentic Behavioural Economics*
 - `blogs/` — the main essay and blog assets
 - `experiments/pricing-bertrand-duopoly/` — repeated pricing and no-cap collusion experiments
 - `experiments/iterated-prisoners-dilemma/` — iterated Prisoner's Dilemma runs
