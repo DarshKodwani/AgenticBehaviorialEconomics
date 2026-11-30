@@ -154,9 +154,9 @@ Note: some dimensions (Honesty, Resilience) appear in multiple categories becaus
 
 Presents actual experiments and the benchmark framework with datasets and test protocols.
 
-### Academic Paper (PLANNED)
+### Academic Paper (DRAFT — in `paper/`)
 
-Target: ICML, NeurIPS, or AAMAS. Would include formal literature review, rigorous framework definition, original experimental results, taxonomy of behavioural phenomena, methodological discussion, and research agenda.
+LaTeX draft: *A Measurement Framework for Agentic Behavioural Economics* (`paper/paper.tex`). Target: ICML, NeurIPS, or AAMAS. Front matter, Agency Triangle, and the (E, O, f, M, S) measurement model are drafted; taxonomy cells, derived properties, discussion, and the IPD appendix remain TODO.
 
 ## Key Literature
 
