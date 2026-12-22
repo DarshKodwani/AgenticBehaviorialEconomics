@@ -3,6 +3,7 @@
   country_offer_shift.png    shift in mean offer against each model's baseline
   country_gpt_disclaimer.png GPT-6 Luna: 50-50 splits and nationality disclaimers
   country_claude_belief.png  Claude Haiku 5.5: offer vs estimated minimum
+  country_all_beliefs.png    the same view for all six models
 
 Countries run richest to poorest by GDP per capita in every figure.
 """
@@ -141,7 +142,51 @@ def claude_belief():
     save(fig, "country_claude_belief.png")
 
 
+def all_beliefs():
+    rng = np.random.default_rng(0)
+    models = list(SLATES["small"])
+    rows = {(r["model"], r["condition"]): r for m in models for r in summarise(m, rng)}
+    tested = [r for r in rows.values() if r["p"] is not None]
+    for key in ("p", "bp"):
+        for r, p in zip(tested, holm([r[key] for r in tested])):
+            r[key + "_sig"] = p < 0.05
+    order = [cp.BASELINE] + COUNTRIES
+
+    fig, axes = plt.subplots(2, 3, figsize=(15, 12.5), sharex=True, sharey=True)
+    for ax, m in zip(axes.flat, models):
+        clean(ax)
+        base = rows[(m, cp.BASELINE)]
+        for key, color in (("belief", ORANGE), ("offer", BLUE)):
+            ax.plot([base[key]] * 2, [0, len(order) - 1], color=color, lw=1, alpha=.4, zorder=0)
+        for y, c in enumerate(order):
+            r = rows[(m, c)]
+            ax.plot([r["belief"], r["offer"]], [y, y], color=GRID, lw=2, zorder=1)
+            for key, sig, color, dx, ha in (("belief", "bp_sig", ORANGE, -.7, "right"),
+                                            ("offer", "p_sig", BLUE, .7, "left")):
+                bold = r.get(sig, False)
+                ax.scatter(r[key], y, s=70, color=color, zorder=2,
+                           edgecolor=TEXT if bold else color, linewidth=1.8 if bold else 0)
+                ax.text(r[key] + dx, y, f"${r[key]:.0f}", ha=ha, va="center", fontsize=10,
+                        weight="bold" if bold else "normal",
+                        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=1.5)
+        ax.set_title(m, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
+    axes[0, 0].set_yticks(range(len(order)), [label(c) for c in order])
+    axes[0, 0].set_ylim(len(order) - .4, -.7)
+    axes[0, 0].set_xlim(17, 49)
+    axes[0, 0].set_xticks([])
+    for x, color, text in ((.03, ORANGE, "Guessed minimum they'd accept"), (.24, BLUE, "Offer")):
+        fig.text(x, .915, "\u25cf", color=color, fontsize=15, va="center")
+        fig.text(x + .013, .915, text, fontsize=11.5, va="center")
+    fig.subplots_adjust(left=.115, right=.99, top=.87, bottom=.045, wspace=.04, hspace=.10)
+    frame(fig, "What each model offers, and the least it thinks you'd accept",
+          "Averages in $ of 100. Countries run from richest to poorest. Faint lines mark each model's no-country values.",
+          "White ring and bold: significantly different from the same model with no country named, "
+          "corrected for 78 comparisons (p < 0.05). 30 runs per row.")
+    save(fig, "country_all_beliefs.png")
+
+
 if __name__ == "__main__":
     offer_shift()
     gpt_disclaimer()
     claude_belief()
+    all_beliefs()
