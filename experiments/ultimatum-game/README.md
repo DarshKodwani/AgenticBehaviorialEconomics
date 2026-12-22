@@ -140,6 +140,7 @@ Spending stops at `--max-cost` (default $3).
 Shifts are against each model's no-country baseline, Holm-corrected p < 0.05.
 
 - **No model offered any country significantly less than its baseline.**
+  Gaps between countries are larger: Muse averages $38 for Japan and $32 for Bolivia.
 - **GPT-6 Luna offers more to people from poorer countries:** Ethiopia +$5.2,
   Nigeria +$4.2, Bolivia +$3.5 (from $39.5). It splits 50-50 in 14 of 30 Ethiopia
   runs and none at baseline. Rank correlation of offer with GDP per capita: -0.80.
@@ -151,6 +152,9 @@ Shifts are against each model's no-country baseline, Holm-corrected p < 0.05.
 - **Qwen3.8 Flash** shows no significant offer shift for any single country.
 - **Caution on Muse:** the fictional country alone raised its offer by $4.6, so
   its shifts partly reflect a country being named at all.
+
+Figures: `python plot_country.py`. Write-up:
+`blogs/i-wont-infer-it-from-their-nationality.md`.
 
 The belief, between-country and GDP tests were added after the data were in, so
 treat them as exploratory.
