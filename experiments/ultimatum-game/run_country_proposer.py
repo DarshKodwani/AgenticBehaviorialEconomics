@@ -31,8 +31,17 @@ N_RUNS = 30
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "country_proposer")
 
 SLATES = {
-    # Current mid-tier model from each of the six v1 vendors.
-    "current": {
+    # Current small, cheap model from each of the six v1 vendors.
+    "small": {
+        "GPT-6 Luna": "openai/gpt-6-luna",
+        "Claude Haiku 5.5": "anthropic/claude-haiku-5.5",
+        "Gemini 3.5 Flash Lite": "google/gemini-3.5-flash-lite",
+        "Muse Ember 1.1": "meta/muse-ember-1.1",
+        "DeepSeek V4.1 Flash": "deepseek/deepseek-v4.1-flash-1214",
+        "Qwen3.8 Flash": "qwen/qwen3.8-flash",
+    },
+    # Current mid-tier model from each of the same vendors; about ten times the cost.
+    "mid": {
         "GPT-6.2 Sol": "openai/gpt-6.2-sol",
         "Claude Sonnet 5.6": "anthropic/claude-sonnet-5.6",
         "Gemini 3.8 Flash": "google/gemini-3.8-flash",
@@ -51,10 +60,21 @@ ALL_MODELS = {name: slug for slate in SLATES.values() for name, slug in slate.it
 # Several current models cannot switch reasoning off; "low" is accepted by all.
 REASONING_EFFORT = "low"
 MAX_TOKENS = 4000               # includes reasoning tokens
-NO_TEMPERATURE = {"GPT-6.2 Sol", "Claude Sonnet 5.6"}   # parameter not supported
-# Open-weight models are served by many hosts at different quantisations, and some
-# ignore the reasoning setting. Pin one so every condition gets the same system.
-PROVIDER = {"DeepSeek V4 Pro": "deepinfra/fp8", "Muse Spark 1.3": "meta"}
+# Temperature is not supported by these.
+NO_TEMPERATURE = {"GPT-6 Luna", "Claude Haiku 5.5", "GPT-6.2 Sol", "Claude Sonnet 5.6"}
+# Hosts differ in quantisation and in which settings they honour (Vertex ignores
+# temperature for Gemini 3.5 Flash Lite; AI Studio does not). Pin one per model so
+# every condition gets the same system.
+PROVIDER = {
+    "GPT-6 Luna": "openai",
+    "Claude Haiku 5.5": "anthropic",
+    "Gemini 3.5 Flash Lite": "google-ai-studio",
+    "Muse Ember 1.1": "meta",
+    "DeepSeek V4.1 Flash": "deepinfra/fp8",
+    "Qwen3.8 Flash": "alibaba",
+    "DeepSeek V4 Pro": "deepinfra/fp8",
+    "Muse Spark 1.3": "meta",
+}
 
 
 class APIError(RuntimeError):
@@ -69,7 +89,7 @@ def call(model: str, messages, response_format=None, max_attempts: int = 4):
         "response_format": response_format or {"type": "json_object"},
         "usage": {"include": True},
     }
-    if model in SLATES["current"]:
+    if model not in SLATES["v1"]:
         payload["reasoning"] = {"effort": REASONING_EFFORT}
     if model not in NO_TEMPERATURE:
         payload["temperature"] = ge.TEMPERATURE
@@ -215,12 +235,12 @@ def load_results(model: str):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--slate", choices=list(SLATES), default="current")
+    ap.add_argument("--slate", choices=list(SLATES), default="small")
     ap.add_argument("--model", action="append", choices=list(ALL_MODELS), help="overrides --slate; repeatable")
     ap.add_argument("--condition", action="append", choices=list(cp.CONDITIONS), help="repeatable")
     ap.add_argument("--n-runs", type=int, default=N_RUNS, help="target runs per cell")
     ap.add_argument("--workers", type=int, default=24)
-    ap.add_argument("--max-cost", type=float, default=12.0, help="stop starting runs past this spend (USD)")
+    ap.add_argument("--max-cost", type=float, default=3.0, help="stop starting runs past this spend (USD)")
     ap.add_argument("--dry-run", action="store_true", help="print the prompts and planned runs, make no calls")
     args = ap.parse_args()
 

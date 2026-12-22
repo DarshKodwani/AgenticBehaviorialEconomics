@@ -1,6 +1,6 @@
 """Summarise the country arm: offers, beliefs, and shifts against baseline.
 
-    python analyze_country.py [--slate current|v1] [--csv out.csv]
+    python analyze_country.py [--slate small|mid|v1] [--csv out.csv]
 
 p-values: two-sided permutation test on the difference in mean offer against
 the model's own no-country baseline, Holm-corrected over every comparison shown.
@@ -98,7 +98,7 @@ def summarise(model, rng):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--slate", choices=list(SLATES), default="current")
+    ap.add_argument("--slate", choices=list(SLATES), default="small")
     ap.add_argument("--csv", help="also write the table here")
     args = ap.parse_args()
 

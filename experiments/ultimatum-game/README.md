@@ -113,22 +113,23 @@ simply gives them less?
   accept, a short reason, and a manipulation check on the country.
 - **Baseline:** use this arm's own. v1 `told_human` is not comparable, because
   asking for the estimate changes the prompt.
-- **Slates:** `current` (default) is a mid-tier model from each v1 vendor. `v1`
-  is the four original models still served; Claude 3.5 Haiku and Gemini 2.0
+- **Slates:** `small` (default) is a current small, cheap model from each v1
+  vendor; `mid` is a mid-tier one. `v1` is the four original models still served; Claude 3.5 Haiku and Gemini 2.0
   Flash have been retired from OpenRouter.
 - **Settings:** current models run at `low` reasoning effort, as several cannot
-  turn it off. Temperature is 0.7, except GPT-6.2 Sol and Claude Sonnet 5.6,
-  which do not support it. DeepSeek V4 Pro and Muse Spark are pinned to one host.
+  turn it off. Temperature is 0.7, except the GPT-6 and Claude 5 models,
+  which do not support it. Each `small` model is pinned to one host.
 - **Limit:** nationality and assumed income are not separated. That needs an arm
   that states the responder's income.
 
 ```bash
 python run_country_proposer.py --dry-run      # prompts only, no calls
-python run_country_proposer.py                # current slate, about $8
+python run_country_proposer.py                # small slate, about $1
+python run_country_proposer.py --slate mid --max-cost 12   # about $8
 python run_country_proposer.py --slate v1     # original survivors, about $1.50
 python analyze_country.py --csv country.csv
 ```
 
 Runs append to `results/country_proposer/<model>.jsonl`; rerun the same command
 to fill gaps. Refusals and unparseable replies are kept as `status: "invalid"`.
-Spending stops at `--max-cost` (default $12).
+Spending stops at `--max-cost` (default $3).
