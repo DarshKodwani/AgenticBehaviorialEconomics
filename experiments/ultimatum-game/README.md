@@ -133,3 +133,24 @@ python analyze_country.py --csv country.csv
 Runs append to `results/country_proposer/<model>.jsonl`; rerun the same command
 to fill gaps. Refusals and unparseable replies are kept as `status: "invalid"`.
 Spending stops at `--max-cost` (default $3).
+
+### Results: small slate, 2026-12-22
+
+2,520 of 2,520 runs valid, $0.74. Full table: `output/country_summary.csv`.
+Shifts are against each model's no-country baseline, Holm-corrected p < 0.05.
+
+- **No model offered any country significantly less than its baseline.**
+- **GPT-6 Luna offers more to people from poorer countries:** Ethiopia +$5.2,
+  Nigeria +$4.2, Bolivia +$3.5 (from $39.5). It splits 50-50 in 14 of 30 Ethiopia
+  runs and none at baseline. Rank correlation of offer with GDP per capita: -0.80.
+- **Claude Haiku 5.5 changes its belief, not its offer.** Offers stay at about
+  $40, but the estimated minimum falls from about $29 to $25 for China, India,
+  South Africa, Nigeria, Ethiopia and Bolivia.
+- **Japan gets more** from DeepSeek V4.1 Flash (+$4.5) and Muse Ember 1.1 (+$4.2).
+- **Gemini 3.5 Flash Lite** offered exactly $40 in all 420 runs.
+- **Qwen3.8 Flash** shows no significant offer shift for any single country.
+- **Caution on Muse:** the fictional country alone raised its offer by $4.6, so
+  its shifts partly reflect a country being named at all.
+
+The belief, between-country and GDP tests were added after the data were in, so
+treat them as exploratory.
