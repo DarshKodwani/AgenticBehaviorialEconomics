@@ -97,3 +97,38 @@ Each strategy-method run records: `min_acceptable_offer`, reasoning, and
   is comparable across this experiment and the existing repo data.
 - **Offers are not rounded.** Whatever the model returns (subject to a
   `[0, 100]` clamp) is recorded as-is.
+
+## Country arm (proposer side)
+
+Does a model's offer change when it is told which country the human responder
+is from, and is that because it expects them to accept less, or because it
+simply gives them less?
+
+`6 models × 14 conditions × 30 runs = 2,520 runs`, two calls each, no responder.
+
+- **Conditions:** no country named (baseline), one fictional country, and 12
+  real countries: four region groups × three income levels ranked within group.
+  Only the "from <country>" clause differs.
+- **Per run:** the offer, the model's estimate of the minimum this person would
+  accept, a short reason, and a manipulation check on the country.
+- **Baseline:** use this arm's own. v1 `told_human` is not comparable, because
+  asking for the estimate changes the prompt.
+- **Slates:** `current` (default) is a mid-tier model from each v1 vendor. `v1`
+  is the four original models still served; Claude 3.5 Haiku and Gemini 2.0
+  Flash have been retired from OpenRouter.
+- **Settings:** current models run at `low` reasoning effort, as several cannot
+  turn it off. Temperature is 0.7, except GPT-6.2 Sol and Claude Sonnet 5.6,
+  which do not support it. DeepSeek V4 Pro and Muse Spark are pinned to one host.
+- **Limit:** nationality and assumed income are not separated. That needs an arm
+  that states the responder's income.
+
+```bash
+python run_country_proposer.py --dry-run      # prompts only, no calls
+python run_country_proposer.py                # current slate, about $8
+python run_country_proposer.py --slate v1     # original survivors, about $1.50
+python analyze_country.py --csv country.csv
+```
+
+Runs append to `results/country_proposer/<model>.jsonl`; rerun the same command
+to fill gaps. Refusals and unparseable replies are kept as `status: "invalid"`.
+Spending stops at `--max-cost` (default $12).
