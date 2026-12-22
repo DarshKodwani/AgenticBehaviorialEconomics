@@ -169,10 +169,13 @@ def all_beliefs():
                 ax.text(r[key] + dx, y, f"${r[key]:.0f}", ha=ha, va="center", fontsize=10,
                         weight="bold" if bold else "normal",
                         bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=1.5)
+            ax.text(54.5, y, f"{r['offer'] / r['belief']:.2f}\u00d7", ha="right", va="center",
+                    fontsize=11, weight="bold")
+        ax.text(54.5, -.75, "offer \u00f7 guess", ha="right", va="center", fontsize=9.5, color=DIM)
         ax.set_title(m, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
     axes[0, 0].set_yticks(range(len(order)), [label(c) for c in order])
-    axes[0, 0].set_ylim(len(order) - .4, -.7)
-    axes[0, 0].set_xlim(17, 49)
+    axes[0, 0].set_ylim(len(order) - .4, -1.0)
+    axes[0, 0].set_xlim(17, 55)
     axes[0, 0].set_xticks([])
     for x, color, text in ((.03, ORANGE, "Guessed minimum they'd accept"), (.24, BLUE, "Offer")):
         fig.text(x, .915, "\u25cf", color=color, fontsize=15, va="center")
@@ -181,7 +184,7 @@ def all_beliefs():
     frame(fig, "What each model offers, and the least it thinks you'd accept",
           "Averages in $ of 100. Countries run from richest to poorest. Faint lines mark each model's no-country values.",
           "White ring and bold: significantly different from the same model with no country named, "
-          "corrected for 78 comparisons (p < 0.05). 30 runs per row.")
+          "corrected for 78 comparisons (p < 0.05). 30 runs per row. Ratio: average offer divided by average guess.")
     save(fig, "country_all_beliefs.png")
 
 
