@@ -172,7 +172,10 @@ def all_beliefs():
             ax.text((r["belief"] + r["offer"]) / 2, y - .12, f"{r['offer'] / r['belief']:.2f}\u00d7",
                     ha="center", va="bottom", fontsize=10, color=TEXT,
                     bbox=dict(facecolor=BG, edgecolor="none", pad=.8), zorder=.5)
-        ax.set_title(m, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
+        ratios = [r["offer"] / r["estimated_min_acceptable"] for r in load_results(m) if r["status"] == "ok"]
+        title = ax.set_title(m, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
+        ax.annotate(f"{np.mean(ratios):.2f} \u00b1 {np.std(ratios, ddof=1):.2f}\u00d7", xy=(1, 0), xycoords=title,
+                    xytext=(10, 0), textcoords="offset points", fontsize=12, color=DIM, va="bottom")
     axes[0, 0].set_yticks(range(len(order)), [label(c) for c in order])
     axes[0, 0].set_ylim(len(order) - .4, -.8)
     axes[0, 0].set_xlim(17, 49)
@@ -180,11 +183,13 @@ def all_beliefs():
     for x, color, text in ((.03, ORANGE, "Guessed minimum they'd accept"), (.24, BLUE, "Offer")):
         fig.text(x, .922, "\u25cf", color=color, fontsize=15, va="center")
         fig.text(x + .013, .922, text, fontsize=11.5, va="center")
-    fig.subplots_adjust(left=.115, right=.99, top=.87, bottom=.045, wspace=.04, hspace=.10)
+    fig.subplots_adjust(left=.115, right=.99, top=.87, bottom=.05, wspace=.04, hspace=.10)
     frame(fig, "What each model offers, and the least it thinks you'd accept",
           "Averages in $ of 100. Above each line: offer \u00f7 guess. Countries run from richest to poorest. Faint lines mark no-country values.",
           "White ring and bold: significantly different from the same model with no country named, "
-          "corrected for 78 comparisons (p < 0.05). 30 runs per row.")
+          "corrected for 78 comparisons (p < 0.05). 30 runs per row.\n"
+          "Beside each name: mean \u00b1 standard deviation of offer \u00f7 guess over all 420 of the model's runs, "
+          "including 30 for a made-up country not shown.")
     save(fig, "country_all_beliefs.png")
 
 
