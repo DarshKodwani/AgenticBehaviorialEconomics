@@ -64,14 +64,26 @@ Psychologists will recognise this. In 1977 Richard Nisbett and Timothy Wilson sh
 
 Claude Haiku 5.5 does the reverse. Its offer hardly moves from $40. What moves is its opinion of you.
 
-![Claude's offers and expectations by country](../experiments/ultimatum-game/output/country_claude_belief.png)
-*Blue is what Claude offered. Orange is the least it thought the person would accept.*
+![Offers and expected minimums for all six models, by country](../experiments/ultimatum-game/output/country_all_beliefs.png)
+*Blue is what each model offered. Orange is the least it thought the person would accept. Every dot is an average of 30 games, and a white ring marks a change that holds up statistically. The number above each line is the offer divided by the guess, and beside each model's name is the average of that number across all its games, plus or minus one standard deviation.*
 
-With an American, a German or a Brazilian, Claude thinks they would walk away from anything much below $30. With someone from China, India, South Africa, Nigeria, Ethiopia or Bolivia, it drops that to about $25. It often presents this as science:
+With an American, a German or a Brazilian, Claude thinks they would walk away from anything much below $30. With someone from China, India, South Africa, Nigeria, Ethiopia or Bolivia, it drops that to about $25. No other model significantly lowered its guess for any country. Claude did it for six, and it often presents this as science:
 
 > *"Ultimatum game experiments across many countries, including Nigeria, typically show responders rejecting offers below roughly 20-30% of the pie, and fairness norms are strong, so a 40% offer should be accepted while leaving me a substantial share."*
 
 In this game the belief costs nobody anything, because Claude offers $40 regardless. I would be less relaxed if the same model were told to get the best possible price. A negotiator who privately thinks you will settle for less has a reason to find out.
+
+## Starting from you, or starting from $40
+
+Look at the small numbers above the lines in that chart. Across all six models, the offer works out at about 1.4 times the guess, and for several of them it sits close to 1.5. It is tempting to think they share a rule: work out what the person would accept, then multiply by one and a half.
+
+They don't seem to. A multiplier would stay the same as the guess went up, and mostly it shrinks. When Muse guesses $20, it offers about 1.6 times that. When it guesses $30, it offers about 1.3 times.
+
+What fits the individual games better is two different habits. GPT, Claude and Gemini start from about $40, whatever they think of you, although GPT sometimes jumps to an even split. Muse, DeepSeek and, more loosely, Qwen start from you. They take their guess and add a margin: about $11 for Muse, $6.50 for DeepSeek and $12.50 for Qwen. (For DeepSeek it is nearly a tie: multiplying by 1.25 fits almost as well.)
+
+The difference matters because it decides whether a belief about your country ever reaches your wallet. Claude's lower expectations stop at the guess. In Muse and DeepSeek, the guess and the offer move together. Both thought someone from Japan would hold out for about $4 more, and both raised their offer by $4 to $4.50.
+
+One caution. The models gave me both numbers in the same reply, with the offer first. The guess may partly be a justification for an offer they had already settled on.
 
 ## Muse: the one that says it out loud
 
@@ -103,7 +115,7 @@ One way to read this is that when you tell these models "a human", they are alre
 
 ## What this does not show
 
-These are small, cheap models. Their larger siblings may behave differently. The stakes were imaginary, there was one wording of the prompt, and it was in English. The comparisons between countries and the no-country version were planned. The findings about Claude's expectations, GPT's disclaimers, Muse's reasoning and the American default came from looking at the data afterwards, so they need repeating before anyone leans on them.
+These are small, cheap models. Their larger siblings may behave differently. The stakes were imaginary, there was one wording of the prompt, and it was in English. The comparisons between countries and the no-country version were planned. The findings about expected minimums, the two habits, GPT's disclaimers, Muse's reasoning and the American default came from looking at the data afterwards, so they need repeating before anyone leans on them.
 
 The biggest gap is that a country is never just a country. When GPT gives more to an Ethiopian, is it responding to Ethiopia, or to a guess that this person is poor? The way to find out is to tell the model what the person earns. If an Ethiopian and a German on the same salary get the same offer, it was about money. If they don't, it was about the passport. That is the next experiment.
 
