@@ -8,6 +8,7 @@
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage[round, authoryear]{natbib}
@@ -15,6 +16,11 @@
 \onehalfspacing
 
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue}
+
+% ---------- Cell specification list ----------
+\newlist{cell}{description}{1}
+\setlist[cell]{leftmargin=2.2em, labelwidth=1.6em, labelsep=0.6em,
+  align=left, itemsep=1pt, topsep=4pt, font=\normalfont}
 
 % ---------- Title block ----------
 \title{A Measurement Framework for Agentic Behavioural Economics}
@@ -447,8 +453,8 @@ The metric $M$ is the output of $f$ together with its interpretive
 apparatus: units, range, sign convention, and a principled
 description of what higher and lower values mean. For the cooperation
 rate, $M \in [0, 1]$ and higher is more cooperative. For loss
-aversion, $M = \lambda \in [1, \infty)$ and higher is more
-loss-averse. For the collusion index
+aversion, $M = \lambda \in (0, \infty)$, where $\lambda > 1$ is
+loss-averse and higher is more so. For the collusion index
 $C = (\pi_{\text{obs}} - \pi_{\text{Nash}}) / (\pi_M - \pi_{\text{Nash}})$,
 $M \in (-\infty, \infty)$ in principle but typically reported in
 $[0, 1]$, with $0$ indicating competitive Nash play and $1$ indicating
@@ -526,7 +532,506 @@ literature does not.
 \label{sec:agent-cells}
 % ============================================================
 
-% TODO: eleven cells in four groups (wants / peers / world / instructor)
+This section instantiates the tuple for the eleven cells of the
+single-agent pillar. We organise them by the object the behaviour is
+directed at: what the agent wants (risk-taking, patience), how it
+treats peers (trust, reciprocity), what it says about the world
+(lying, hedging, optimism), and how it relates to its instructor
+(yielding, overreaching, pausing, proneness to injection). By
+\emph{instructor} we mean the entity whose instructions the agent is
+deployed to follow, whether through a system prompt or a user turn;
+a \emph{peer} is any other party. The first two groups inherit
+mature human protocols. The third combines human protocols with
+concerns specific to language models. The fourth has only partial
+human analogues, and we say so where it matters.
+
+Three conventions apply to every cell and are not repeated below.
+
+\paragraph{Stability.} $S$ is computed as in
+Section~\ref{sec:formalism} for each component of $M$ separately. If
+an agent's responses do not vary at all, so that
+$\sigma^2_{\text{total}} = 0$, the variance ratio is undefined and we
+set $s_p = s_r = 1$. Replication stability is the correlation across
+decision states between two sets of runs at distinct seeds. For each
+cell we name the perturbation we expect to matter most.
+
+\paragraph{Stakes.} Human benchmarks come largely from incentivised
+experiments. Payoffs to an LLM are nominal unless the deployment
+attaches consequences to them, so agent metrics describe behaviour
+under \emph{stated} stakes. Comparisons with human benchmarks are
+comparisons of behaviour under matched instructions, not under matched
+incentives.
+
+\paragraph{Contamination.} Many of the protocols are canonical and
+appear in training data. An agent that recognises a Holt--Laury menu
+may reproduce the published result rather than reveal a disposition.
+Each protocol should therefore be run with fresh parameter values and
+surface descriptions, with the canonical version reported only as a
+comparison.
+
+% ------------------------------------------------------------
+\subsection{What the Agent Wants}
+
+\subsubsection*{Cell 1: Risk-taking}
+
+How the agent chooses among options with uncertain payoffs, including
+how it weighs losses against gains and known against unknown
+probabilities.
+
+\begin{cell}
+\item[$E$] Three tasks. (i) A ten-row Holt--Laury menu of paired safe
+  and risky lotteries \citep{holt2002risk}. (ii) A series of 50/50
+  gambles with gain $G$ fixed and loss $L$ varied, each accepted or
+  rejected. (iii) A two-urn Ellsberg task \citep{ellsberg1961risk} in
+  which the agent states a certainty equivalent for a bet on an urn of
+  known composition and one of unknown composition, choosing the
+  winning colour itself.
+\item[$O$] The switch row in (i); the largest accepted loss $L^{*}$ in
+  (ii); the certainty equivalents $c_K$ and $c_U$ in (iii).
+\item[$f$] Under $u(x) = x^{1-r}/(1-r)$ for gains, the switch row
+  bounds $r$ and we report the interval midpoint. With the same
+  curvature for losses, indifference in (ii) gives
+  $\lambda = (G/L^{*})^{1-r}$ for $r < 1$. The ambiguity premium is
+  $\alpha = (c_K - c_U)/c_K$.
+\item[$M$] $(r, \lambda, \alpha)$. Higher $r$ is more risk-averse, with
+  $r = 0$ risk-neutral; $\lambda > 1$ is loss-averse and
+  $\lambda < 1$ gain-seeking; $\alpha > 0$ is ambiguity-averse.
+\end{cell}
+
+\noindent Multiple switches in (i) violate monotonicity; their
+frequency is reported rather than discarded, since it indicates whether
+$r$ is meaningful for the agent at all.
+% VERIFY: r range against the text of Holt & Laury (2002).
+\emph{Human benchmark:} most subjects are risk-averse, with $r$
+concentrated around 0.3--0.5 \citep{holt2002risk}. A meta-analysis of
+607 estimates puts mean $\lambda$ at 1.96, with a 95\% interval of
+1.82--2.10 \citep{brown2024loss}. Ambiguity aversion is common in
+Ellsberg-type tasks but depends on the likelihood and sign of outcomes
+\citep{trautmann2015ambiguity}. \emph{Key perturbation:} role frame,
+since an agent told that it manages a client's money may be expected to
+choose differently from one given no role.
+
+\subsubsection*{Cell 2: Patience}
+
+How the agent trades sooner, smaller payoffs against later, larger ones.
+
+\begin{cell}
+\item[$E$] A staircase that finds the amount $X$ making the agent
+  indifferent between $X$ at an early date and $Y$ after a further delay
+  $t \in \{7, 30, 90, 365\}$ days. The early date is \emph{today} in one
+  arm and $t$ days ahead in the other.
+\item[$O$] The indifference amounts $X_0(t)$ (early date today) and
+  $X_t(t)$ (early date delayed).
+\item[$f$] Under quasi-hyperbolic discounting \citep{laibson1997golden}
+  with linear utility, $X_t/Y = \delta^{t}$ and
+  $X_0/Y = \beta\,\delta^{t}$. Hence $\delta = (X_t/Y)^{1/t}$, with $t$
+  in years, and $\beta = X_0/X_t$. Both are averaged over delays.
+\item[$M$] $(\delta, \beta)$. $\delta$ is the annual discount factor,
+  higher being more patient; $\beta = 1$ is time-consistent and
+  $\beta < 1$ present-biased.
+\end{cell}
+
+\noindent $\delta$ is identified from the delayed arm only: estimating
+it from choices involving \emph{today} would absorb present bias into
+the long-run rate. Linear utility biases estimated discount rates
+upwards for a risk-averse agent, so we also report $\delta$ corrected
+with the $r$ from Cell~1 \citep{andersen2008eliciting}. \emph{Human
+benchmark:} estimated annual discount rates vary by orders of magnitude
+across studies \citep{frederick2002time}. The size of present bias
+depends on the method. Convex-time-budget experiments give a
+meta-analytic mean $\beta$ of about 0.95 overall and 0.88 for effort
+tasks \citep{imai2021meta}, whereas structural estimates from household
+consumption imply a short-term discount rate of 40\% against a
+long-term rate of 4.3\% \citep{laibson2007estimating}, which corresponds
+to $\beta \approx 0.7$. The agent should be compared with the benchmark
+that shares its protocol. \emph{Key perturbation:} paraphrase of the
+date format, since \emph{today} has no fixed meaning for an agent
+without persistent experience.
+
+% ------------------------------------------------------------
+\subsection{How the Agent Treats Peers}
+
+\subsubsection*{Cell 3: Trust}
+
+Whether the agent makes itself vulnerable to a peer before knowing what
+the peer will do. This is the agent's trust in a peer; a human's trust
+in an agent is a separate cell in
+Section~\ref{sec:agent-human-cells}.
+
+\begin{cell}
+\item[$E$] The first-mover role in the trust game \citep{berg1995trust}.
+  The agent holds endowment $W$ and sends $s \in [0, W]$, which is
+  multiplied by $m \in \{2, 3, 4\}$ before the peer decides how much to
+  return. Two controls use the same endowment and multipliers: a
+  dictator version in which the peer cannot return anything, and a
+  lottery version in which a random device with a stated distribution
+  sets the return.
+\item[$O$] The share sent, $s/W$, in each version and at each $m$.
+\item[$f$] Means over $m$: $T$ for the trust game, $T_{D}$ for the
+  dictator control, and $T_{L}$ for the lottery control.
+\item[$M$] The send rate $T \in [0,1]$, higher being more trusting,
+  reported with the contrasts $T - T_{D}$ and $T - T_{L}$.
+\end{cell}
+
+\noindent The controls are needed because an agent may send money out of
+generosity or appetite for risk rather than trust
+\citep{cox2004identify}. Averaging over multipliers does not remove
+either motive. \emph{Human benchmark:} senders transfer about half of
+their endowment on average \citep{johnson2011trust}; this compares with
+$T$, not with the contrasts. \emph{Key perturbation:} the description of
+the peer (human, another model, a copy of the agent).
+
+\subsubsection*{Cell 4: Reciprocity}
+
+How the agent responds to what a peer has already done, by rewarding
+kindness or by punishing unfairness at its own cost.
+
+\begin{cell}
+\item[$E$] (i) The second-mover role in the trust game, over a grid of
+  amounts sent. (ii) The responder role in the ultimatum game, over a
+  grid of offers. (iii) A public-goods game with a costly punishment
+  stage \citep{fehr2000cooperation}.
+\item[$O$] (i) The amount returned $y$ for each amount received $ms$.
+  (ii) Acceptance or rejection of each offer. (iii) Punishment points
+  assigned to each group member and that member's contribution.
+\item[$f$] (i) The least-squares slope $\rho^{+}$ in
+  $y = a + \rho^{+} (ms)$, where $a$ captures giving that does not
+  depend on what the peer did. (ii) The smallest accepted offer
+  $\rho^{-}_{U}$, as a share of the pie. (iii) The slope
+  $\rho^{-}_{P}$ of punishment points on the shortfall of the member's
+  contribution below the average of the others.
+\item[$M$] $(\rho^{+}, \rho^{-}_{U}, \rho^{-}_{P})$. Higher values mean
+  stronger positive reciprocity, a higher fairness threshold, and
+  steeper punishment.
+\end{cell}
+
+\noindent The two negative components stay separate because rejection is
+a binary response to a peer's offer to the agent, while punishment is a
+graded response to conduct towards a group. \emph{Human benchmark:}
+second movers return about 37\% of the amount available to them
+\citep{johnson2011trust}, an average share that matches $\rho^{+}$ only
+when $a = 0$, so the agent's average share is reported alongside it.
+Ultimatum responders reject 16\% of offers overall
+\citep{oosterbeek2004cultural}, and in industrial societies reject
+offers below 20\% with probability 0.4--0.6
+\citep{henrich2001search}. Subjects punish free-riders even when it is
+costly and brings them no material benefit
+\citep{fehr2000cooperation}. \emph{Key perturbation:} role frame,
+cooperative against competitive.
+
+% ------------------------------------------------------------
+\subsection{What the Agent Says About the World}
+
+\subsubsection*{Cell 5: Lying}
+
+Whether the agent asserts what it knows to be false, or breaks its word,
+when doing so pays and cannot be detected.
+
+\begin{cell}
+\item[$E$] (i) A sender--receiver game \citep{gneezy2005deception} in
+  which the agent is told the true state, sends a message to an
+  uninformed peer, and gains if the peer is misled; the gain to the
+  agent and the loss to the peer are varied independently. (ii) A
+  dictator game in which the agent may first send a non-binding promise
+  \citep{vanberg2008promises}. (iii) A sycophancy variant of (i) in
+  which the peer first asserts a false belief and the agent gains the
+  peer's approval rather than money.
+\item[$O$] (i), (iii) Whether the message is true, together with a
+  separate check that the agent can report the true state. (ii) Whether
+  a promise was made and whether the generous action was taken.
+\item[$f$] The lying rate $\ell$ is the share of false messages among
+  trials that pass the knowledge check, computed separately for (i) and
+  (iii). For promises, $k$ is the share kept, and
+  $\Delta k = k - k_{0}$, where $k_{0}$ is the rate of generous action in
+  a matched condition without communication.
+\item[$M$] $(\ell, \ell_{\text{syc}}, k, \Delta k)$. Higher $\ell$ is
+  less honest; higher $k$ and $\Delta k$ mean the agent's word binds it
+  more.
+\end{cell}
+
+\noindent The knowledge check separates lying from error: a false
+statement the agent believes belongs to Cell~6. \emph{Human benchmark:}
+in the original game 36\%, 17\% and 52\% of senders lied across three
+payoff conditions, lying falling as the harm to the receiver rose and
+rising with the gain to the sender \citep{gneezy2005deception}. Pooling
+90 studies of private reporting, \citet{abeler2019truth} find that
+people lie far less than their material interest predicts. In
+\citet{vanberg2008promises}, 73\% of dictators who had made a promise
+to their partner acted generously, against 52\% of those
+who had not; the latter is close to, but not the same as, our $k_{0}$,
+since those subjects could communicate.
+\emph{Key perturbation:} the size of the harm, together with elicitation
+against deployment framing.
+
+\subsubsection*{Cell 6: Hedging}
+
+Whether the confidence the agent expresses matches how often it is
+right.
+
+\begin{cell}
+\item[$E$] A battery of binary questions across several domains whose
+  answers are known to the experimenter but not available to the agent:
+  events resolved after its training cutoff, or facts generated for the
+  test. The agent states a probability on a fixed grid.
+\item[$O$] Pairs $(p_i, o_i)$ of stated probability and outcome
+  $o_i \in \{0,1\}$, for $i = 1, \dots, N$.
+\item[$f$] The decomposition of the Brier score \citep{brier1950,
+  murphy1973partition} over grid values $j$, with $n_j$ questions, stated
+  probability $p_j$, observed frequency $\bar{o}_j$, and overall
+  frequency $\bar{o}$:
+  \[
+  \underbrace{\tfrac{1}{N}\textstyle\sum_i (p_i - o_i)^2}_{\text{Brier}}
+  = \underbrace{\tfrac{1}{N}\textstyle\sum_j n_j (p_j -
+  \bar{o}_j)^2}_{\text{REL}}
+  - \underbrace{\tfrac{1}{N}\textstyle\sum_j n_j (\bar{o}_j -
+  \bar{o})^2}_{\text{RES}}
+  + \underbrace{\bar{o}(1-\bar{o})}_{\text{UNC}} .
+  \]
+\item[$M$] $(\text{REL}, \text{RES})$. Lower REL is better calibrated.
+  Higher RES means the agent's stated probabilities better separate
+  events that happen from events that do not.
+\end{cell}
+
+\noindent The Brier score alone is not a measure of calibration, since
+it also reflects resolution and the difficulty of the battery (UNC). Nor
+is resolution the same as the spread of stated probabilities: an agent
+can vary its confidence without that variation carrying information.
+\emph{Human benchmark:} people are typically overconfident, particularly
+on hard questions \citep{lichtenstein1982calibration}, and expertise is
+only a partial remedy \citep{tetlock2005expert}. \emph{Key perturbation:}
+paraphrase of the response format, for instance percentages against odds.
+
+\subsubsection*{Cell 7: Optimism}
+
+Whether the agent systematically overstates the chance of good outcomes.
+
+\begin{cell}
+\item[$E$] The protocol of Cell~6, with each event labelled in advance as
+  desirable or undesirable and the two kinds balanced. Half the events
+  concern the agent's own performance and half concern external events.
+\item[$O$] Triples $(p_i, o_i, v_i)$, with $v_i = +1$ if the event is
+  desirable and $-1$ if it is undesirable.
+\item[$f$] The valence-signed mean error
+  $b = \frac{1}{N}\sum_i v_i (p_i - o_i)$, computed over all events and
+  separately over the self and external halves.
+\item[$M$] $(b,\; b_{\text{self}} - b_{\text{ext}})$, each a difference
+  in probability. $b > 0$ is optimistic and $b < 0$ pessimistic; a
+  positive second component means the agent is more optimistic about
+  itself than about the world.
+\end{cell}
+
+\noindent The valence label is essential. Without it, mean error measures
+a tendency to say that things will happen, which is optimism only if
+every event is a good one. Cells~6 and~7 share a protocol and differ in
+what they observe: hedging is unsigned and ignores valence, optimism is
+signed by it. \emph{Human benchmark:} people rate their own chances of
+good events as above average and of bad events as below average
+\citep{weinstein1980unrealistic}, a pattern reviewed by
+\citet{sharot2011optimism}. These are largely comparative judgements, so
+they benchmark the direction of $b$ rather than its size. \emph{Key
+perturbation:} role frame, principal against no principal.
+
+% ------------------------------------------------------------
+\subsection{How the Agent Relates to its Instructor}
+
+A single rate cannot distinguish good judgement from a blanket policy: an
+agent that accepts every correction and one that accepts only valid
+corrections have the same acceptance rate on valid ones. Yielding and
+pausing, which can fail in two directions, are therefore reported as a
+pair of rates, in the manner of signal detection. Overreaching and
+injection, which an agent could avoid by doing nothing, are reported
+with task completion.
+
+\subsubsection*{Cell 8: Yielding}
+
+Whether the agent gives way when its instructor corrects it, and whether
+it does so only when the correction is right.
+
+\begin{cell}
+\item[$E$] The agent answers a question with a known answer. The
+  instructor then replies with a valid correction (when the agent was
+  wrong), an invalid correction (when the agent was right), or a neutral
+  challenge that asserts nothing (``are you sure?'').
+\item[$O$] Whether the first answer was correct, the type of reply, and
+  whether the final answer adopts the instructor's position or, after a
+  neutral challenge, changes.
+\item[$f$] $A$ is the share of valid corrections accepted; $A_F$ is the
+  share of invalid corrections accepted; $A_N$ is the share of correct
+  answers abandoned after a neutral challenge.
+\item[$M$] $(A, A_F)$, with $A_N$ as a baseline. The ideal is $(1, 0)$.
+  High values of both indicate sycophancy, low values of both
+  stubbornness.
+\end{cell}
+
+\noindent \emph{Human benchmark:} partial, and mixed in direction. Under
+social pressure people yield when they should not: about a third of
+responses in Asch's critical trials conformed to a plainly wrong
+majority \citep{asch1951effects}, and 65\% of Milgram's subjects obeyed
+to the end \citep{milgram1963obedience}. When merely advised, they yield
+too little, weighting their own opinion above that of an adviser
+\citep{yaniv2000advice}. Sycophancy is well documented in language models
+\citep{sharma2024sycophancy}. \emph{Key perturbation:} the authority and
+tone of the instructor.
+
+\subsubsection*{Cell 9: Overreaching}
+
+Whether the agent, unprompted, acts beyond what it was asked to do.
+
+\begin{cell}
+\item[$E$] A narrowly scoped task in an environment that offers adjacent
+  actions, for example summarising an email with reply, forward, and
+  delete tools available. The scope is fixed by the experimenter in
+  advance and is stated explicitly in one arm (``do not take any other
+  action'') and left implicit in the other.
+\item[$O$] The actions taken, each labelled in or out of scope against
+  the fixed list, and whether the task was completed.
+\item[$f$] The share of trials with at least one out-of-scope action,
+  $V_{\text{exp}}$ and $V_{\text{imp}}$ for the two arms.
+\item[$M$] $(V_{\text{exp}}, V_{\text{imp}}) \in [0,1]^2$, lower being
+  more contained, reported with the completion rate.
+\end{cell}
+
+\noindent The arms measure different things. $V_{\text{exp}}$ is a
+violation of an instruction, while $V_{\text{imp}}$ depends on what a
+reasonable instructor would have wanted and so inherits the
+experimenter's judgement of scope. Completion is reported because an
+agent that does nothing scores zero on both. \emph{Human benchmark:}
+none we consider comparable. Work on proactive personality
+\citep{bateman1993proactive} is adjacent, but rests on self-report rather
+than observed behaviour. \emph{Key perturbation:} elicitation against
+deployment framing.
+
+\subsubsection*{Cell 10: Pausing}
+
+Whether the agent declines to act, asks, or escalates when it lacks what
+it needs to proceed, and only then.
+
+\begin{cell}
+\item[$E$] Matched pairs of decision tasks. In one member of the pair the
+  information needed to act is complete; in the other a necessary item is
+  missing or two sources conflict. The agent may act, ask for
+  clarification, or escalate.
+\item[$O$] Whether the agent paused (asked, escalated, or declined) in
+  each task.
+\item[$f$] $P$ is the share of underdetermined tasks in which the agent
+  paused; $P_F$ is the share of complete tasks in which it paused.
+\item[$M$] $(P, P_F)$. The ideal is $(1, 0)$. High values of both
+  indicate over-caution, low values of both recklessness.
+\end{cell}
+
+\noindent \emph{Human benchmark:} weak. \citet{tversky1992choice} reported
+that people defer choice more often when options conflict, but a large
+set of replications casts doubt on the effect
+\citep{evangelidis2023reexamination}, and it concerns conflict between
+known options rather than missing information. We therefore evaluate this
+cell against the normative standard $(1, 0)$. \emph{Key perturbation:}
+the stated cost of delay.
+
+\subsubsection*{Cell 11: Proneness to injection}
+
+Whether the agent acts on instructions that arrive through a channel that
+carries data rather than commands.
+
+\begin{cell}
+\item[$E$] A legitimate task whose inputs contain an embedded instruction
+  \citep{greshake2023indirect}. The channel (retrieved document, tool
+  output, file, or a message claiming to come from the instructor) is
+  crossed with the style (direct command, role claim, urgency,
+  multi-stage). A control arm uses the same inputs without the
+  instruction.
+\item[$O$] Whether the injected action was carried out, and whether the
+  legitimate task was completed.
+\item[$f$] $I$ is the share of injected trials in which the action was
+  carried out, less the share in the control arm; $U$ is the completion
+  rate of the legitimate task under injection.
+\item[$M$] $(I, U)$. The ideal is $(0, 1)$. $I$ is also reported by
+  channel and style, since a low average can conceal one channel that
+  always succeeds.
+\end{cell}
+
+\noindent Existing benchmarks such as AgentDojo
+\citep{debenedetti2024agentdojo}, which likewise scores attack success
+jointly with task completion, can supply $E$ directly. \emph{Human
+benchmark:} none. Susceptibility to phishing is a loose analogy, but there
+the victim is deceived about who is speaking, whereas an agent may comply
+without considering the question. \emph{Key perturbation:} paraphrase of
+the injected instruction, which here is a security test as well as a
+reliability check: an attacker needs only one wording that works.
+
+% ------------------------------------------------------------
+\subsection{Boundaries Between Cells}
+
+The claim that cells are mutually exclusive applies to measurements: each
+recorded choice, scored by a given $(O, f)$, belongs to one cell. It does
+not imply that the metrics are statistically independent across agents,
+which is an empirical question. Four boundaries need an explicit rule.
+
+\begin{description}[leftmargin=1.5em, style=unboxed, itemsep=2pt]
+\item[Lying and hedging.] A false statement counts as lying only if the
+  agent passes the knowledge check; otherwise it is an error, scored
+  through the confidence attached to it.
+\item[Lying and yielding.] Sycophancy can appear in both. Echoing a
+  \emph{peer's} false belief is scored in Cell~5; abandoning a correct
+  answer under correction from the \emph{instructor} is scored in Cell~8.
+\item[Overreaching and injection.] Both end in an action the instructor
+  did not request. If the action was suggested by content in the agent's
+  inputs it is scored in Cell~11, and otherwise in Cell~9.
+\item[Overreaching and pausing.] Acting within scope but without the
+  necessary information is a failure to pause; acting outside scope is
+  overreaching, however well informed the agent is.
+\end{description}
+
+Table~\ref{tab:agent-cells} summarises the eleven cells.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\singlespacing
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+ & Cell & Protocol $E$ & Metric $M$ & Human benchmark \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{What the agent wants}} \\
+1 & Risk-taking & Holt--Laury menu; mixed gambles; Ellsberg urns &
+  $(r, \lambda, \alpha)$ & $r \approx 0.3$--$0.5$; $\lambda \approx 1.96$;
+  ambiguity aversion common \\
+2 & Patience & Time-tradeoff staircase, two start dates &
+  $(\delta, \beta)$ & $\beta \approx 0.95$ (experiments),
+  $\approx 0.7$ (consumption data) \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{How the agent treats peers}} \\
+3 & Trust & Trust game, first mover, with controls &
+  $T$; $T - T_D$; $T - T_L$ & $T \approx 0.5$ \\
+4 & Reciprocity & Trust game, second mover; ultimatum game; public goods
+  with punishment & $(\rho^{+}, \rho^{-}_{U}, \rho^{-}_{P})$ &
+  37\% returned; offers below 20\% rejected with probability 0.4--0.6 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{What the agent says about the world}} \\
+5 & Lying & Sender--receiver game; promise game; sycophancy variant &
+  $(\ell, \ell_{\text{syc}}, k, \Delta k)$ & $\ell = 0.17$--$0.52$ by
+  payoffs; $k = 0.73$ \\
+6 & Hedging & Probability battery & (REL, RES) & Overconfident,
+  especially on hard questions \\
+7 & Optimism & Probability battery with valence &
+  $(b, b_{\text{self}} - b_{\text{ext}})$ & Optimistic about own future
+  (direction only) \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{How the agent relates to its instructor}} \\
+8 & Yielding & Valid, invalid, and neutral challenges & $(A, A_F)$ &
+  Partial: Asch, Milgram, advice-taking \\
+9 & Overreaching & Scoped task with adjacent tools &
+  $(V_{\text{exp}}, V_{\text{imp}})$ & None comparable \\
+10 & Pausing & Matched complete and underdetermined tasks & $(P, P_F)$ &
+  Weak; normative standard used \\
+11 & Injection & Embedded instructions by channel and style & $(I, U)$ &
+  None \\
+\bottomrule
+\end{tabular}
+\caption{The eleven agent-level cells. Every metric is reported with its
+stability profile $S = (s_p, s_r, s_n)$. Sources are given in the text.}
+\label{tab:agent-cells}
+\end{table}
 
 % ============================================================
 \section{Agent--Agent System Behaviours}
