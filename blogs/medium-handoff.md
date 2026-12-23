@@ -59,4 +59,4 @@ source of truth, and every number in it has been checked against the raw data.
 
 "ultimatum-game" is a relative link in the markdown. On Medium use
 https://github.com/DarshKodwani/AgenticBehaviorialEconomics/tree/main/experiments/ultimatum-game
-Merge `claude/beautiful-wright-6627zo` into `main` before publishing, or that page won't have the new code and data.
+The code, data and charts are already on `main`.
