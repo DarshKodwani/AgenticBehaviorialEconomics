@@ -12,7 +12,7 @@ source of truth, and every number in it has been checked against the raw data.
 
 ## Layout
 
-- Title: Is the default human American for an AI?
+- Title: Is the default human an American for an AI?
 - Subtitle: Six AI models were asked to split $100 with a stranger and the only thing that changed was the stranger's country.
 - `##` headings become Medium headings; `>` lines become quotes; `---` becomes a separator.
 - The italic line under each image is its caption, not body text.
