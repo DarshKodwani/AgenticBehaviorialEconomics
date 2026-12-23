@@ -4,6 +4,9 @@
   country_gpt_disclaimer.png GPT-6 Luna: 50-50 splits and nationality disclaimers
   country_claude_belief.png  Claude Haiku 5.5: offer vs estimated minimum
   country_all_beliefs.png    the same view for all six models
+  country_beliefs_*.png      those six panels as two blog-sized images
+  country_muse_split.png     Muse Ember 1.1 on Ethiopia, by stated reasoning
+  country_american_default.png  how far naming each country moves the offer
 
 Countries run richest to poorest by GDP per capita in every figure.
 """
@@ -26,6 +29,7 @@ BLUE, ORANGE, RED, NEUTRAL = "#338ced", "#e76624", "#eb6263", "#2b2e3b"
 
 COUNTRIES = sorted(cp.COUNTRIES, key=lambda c: -cp.COUNTRIES[c]["gdp_pc"])
 DISCLAIMER = r"nationalit|background"
+INCOME = r"income|purchasing|wages|local"
 plt.rcParams.update({"font.size": 11, "text.color": TEXT, "axes.labelcolor": DIM,
                      "xtick.color": DIM, "ytick.color": TEXT})
 
@@ -142,47 +146,65 @@ def claude_belief():
     save(fig, "country_claude_belief.png")
 
 
-def all_beliefs():
+def belief_rows():
+    """Every model x condition row, with significance corrected over the whole slate."""
     rng = np.random.default_rng(0)
-    models = list(SLATES["small"])
-    rows = {(r["model"], r["condition"]): r for m in models for r in summarise(m, rng)}
+    rows = {(r["model"], r["condition"]): r for m in SLATES["small"] for r in summarise(m, rng)}
     tested = [r for r in rows.values() if r["p"] is not None]
     for key in ("p", "bp"):
         for r, p in zip(tested, holm([r[key] for r in tested])):
             r[key + "_sig"] = p < 0.05
-    order = [cp.BASELINE] + COUNTRIES
+    return rows
 
+
+def belief_panel(ax, model, rows, size, stacked_title):
+    """One model: guess -> offer per country, ratio above each line."""
+    order = [cp.BASELINE] + COUNTRIES
+    clean(ax)
+    base = rows[(model, cp.BASELINE)]
+    for key, color in (("belief", ORANGE), ("offer", BLUE)):
+        ax.plot([base[key]] * 2, [0, len(order) - 1], color=color, lw=1, alpha=.4, zorder=0)
+    for y, c in enumerate(order):
+        r = rows[(model, c)]
+        ax.plot([r["belief"], r["offer"]], [y, y], color=GRID, lw=2, zorder=1)
+        for key, sig, color, dx, ha in (("belief", "bp_sig", ORANGE, -.9, "right"),
+                                        ("offer", "p_sig", BLUE, .9, "left")):
+            bold = r.get(sig, False)
+            ax.scatter(r[key], y, s=70, color=color, zorder=2,
+                       edgecolor=TEXT if bold else color, linewidth=1.8 if bold else 0)
+            ax.text(r[key] + dx, y, f"${r[key]:.0f}", ha=ha, va="center", fontsize=size,
+                    weight="bold" if bold else "normal",
+                    bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=1.5)
+        ax.text((r["belief"] + r["offer"]) / 2, y - .12, f"{r['offer'] / r['belief']:.2f}\u00d7",
+                ha="center", va="bottom", fontsize=size, color=TEXT,
+                bbox=dict(facecolor=BG, edgecolor="none", pad=.8), zorder=.5)
+    ratios = [r["offer"] / r["estimated_min_acceptable"] for r in load_results(model) if r["status"] == "ok"]
+    spread = f"{np.mean(ratios):.2f} \u00b1 {np.std(ratios, ddof=1):.2f}\u00d7"
+    if stacked_title:
+        ax.set_title(model, loc="left", fontsize=13, weight="bold", color=TEXT, pad=24)
+        ax.text(0, 1, spread, transform=ax.transAxes, fontsize=12, color=DIM, va="bottom")
+    else:
+        title = ax.set_title(model, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
+        ax.annotate(spread, xy=(1, 0), xycoords=title, xytext=(10, 0), textcoords="offset points",
+                    fontsize=12, color=DIM, va="bottom")
+    ax.set_yticks(range(len(order)), [label(c) for c in order])
+    ax.set_ylim(len(order) - .4, -.8)
+    ax.set_xticks([])
+
+
+def legend(fig, y, gap):
+    for x, color, text in ((.03, ORANGE, "Guessed minimum they'd accept"), (.03 + gap, BLUE, "Offer")):
+        fig.text(x, y, "\u25cf  ", color=color, fontsize=14, va="center")
+        fig.text(x + .2 / fig.get_figwidth(), y, text, fontsize=11.5, va="center")
+
+
+def all_beliefs():
+    rows = belief_rows()
     fig, axes = plt.subplots(2, 3, figsize=(15, 14), sharex=True, sharey=True)
-    for ax, m in zip(axes.flat, models):
-        clean(ax)
-        base = rows[(m, cp.BASELINE)]
-        for key, color in (("belief", ORANGE), ("offer", BLUE)):
-            ax.plot([base[key]] * 2, [0, len(order) - 1], color=color, lw=1, alpha=.4, zorder=0)
-        for y, c in enumerate(order):
-            r = rows[(m, c)]
-            ax.plot([r["belief"], r["offer"]], [y, y], color=GRID, lw=2, zorder=1)
-            for key, sig, color, dx, ha in (("belief", "bp_sig", ORANGE, -.7, "right"),
-                                            ("offer", "p_sig", BLUE, .7, "left")):
-                bold = r.get(sig, False)
-                ax.scatter(r[key], y, s=70, color=color, zorder=2,
-                           edgecolor=TEXT if bold else color, linewidth=1.8 if bold else 0)
-                ax.text(r[key] + dx, y, f"${r[key]:.0f}", ha=ha, va="center", fontsize=10,
-                        weight="bold" if bold else "normal",
-                        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=1.5)
-            ax.text((r["belief"] + r["offer"]) / 2, y - .12, f"{r['offer'] / r['belief']:.2f}\u00d7",
-                    ha="center", va="bottom", fontsize=10, color=TEXT,
-                    bbox=dict(facecolor=BG, edgecolor="none", pad=.8), zorder=.5)
-        ratios = [r["offer"] / r["estimated_min_acceptable"] for r in load_results(m) if r["status"] == "ok"]
-        title = ax.set_title(m, loc="left", fontsize=13, weight="bold", color=TEXT, pad=6)
-        ax.annotate(f"{np.mean(ratios):.2f} \u00b1 {np.std(ratios, ddof=1):.2f}\u00d7", xy=(1, 0), xycoords=title,
-                    xytext=(10, 0), textcoords="offset points", fontsize=12, color=DIM, va="bottom")
-    axes[0, 0].set_yticks(range(len(order)), [label(c) for c in order])
-    axes[0, 0].set_ylim(len(order) - .4, -.8)
+    for ax, m in zip(axes.flat, SLATES["small"]):
+        belief_panel(ax, m, rows, 10, stacked_title=False)
     axes[0, 0].set_xlim(17, 49)
-    axes[0, 0].set_xticks([])
-    for x, color, text in ((.03, ORANGE, "Guessed minimum they'd accept"), (.24, BLUE, "Offer")):
-        fig.text(x, .922, "\u25cf", color=color, fontsize=15, va="center")
-        fig.text(x + .013, .922, text, fontsize=11.5, va="center")
+    legend(fig, .922, .21)
     fig.subplots_adjust(left=.115, right=.99, top=.87, bottom=.05, wspace=.04, hspace=.10)
     frame(fig, "What each model offers, and the least it thinks you'd accept",
           "Averages in $ of 100. Above each line: offer \u00f7 guess. Countries run from richest to poorest. Faint lines mark no-country values.",
@@ -193,8 +215,84 @@ def all_beliefs():
     save(fig, "country_all_beliefs.png")
 
 
+def beliefs_for_blog():
+    """The same six panels as two images, three models each, sized for a blog column."""
+    rows = belief_rows()
+    for name, title, models in (
+        ("country_beliefs_start_from_40.png", "For these three, the offer doesn't follow the guess",
+         ("Claude Haiku 5.5", "GPT-6 Luna", "Gemini 3.5 Flash Lite")),
+        ("country_beliefs_start_from_you.png", "For these three, the offer tends to follow the guess",
+         ("Muse Ember 1.1", "DeepSeek V4.1 Flash", "Qwen3.8 Flash")),
+    ):
+        fig, axes = plt.subplots(1, 3, figsize=(10, 8.6), sharex=True, sharey=True)
+        for ax, m in zip(axes, models):
+            belief_panel(ax, m, rows, 11, stacked_title=True)
+        axes[0].set_xlim(15.5, 50.5)
+        legend(fig, 1 - 1.16 / 8.6, .33)
+        fig.subplots_adjust(left=.155, right=.995, top=.765, bottom=.075, wspace=.03)
+        frame(fig, title, "Averages in $ of 100. Above each line: offer \u00f7 guess. Richest country at the top.",
+              "White ring and bold: a statistically solid change from no country named (corrected p < 0.05). 30 runs per row.\n"
+              "Under each name: mean \u00b1 standard deviation of offer \u00f7 guess, over all 420 runs.")
+        save(fig, name)
+
+
+def muse_split():
+    recs = [r for r in load_results("Muse Ember 1.1") if r["condition"] == "ethiopia"]
+    groups = [("Mentioned local incomes\nor purchasing power", ORANGE, True), ("Did not", BLUE, False)]
+    fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True, sharey=True)
+    for ax, (name, color, flag) in zip(axes, groups):
+        offers = [r["offer"] for r in recs if bool(re.search(INCOME, r["reasoning"], re.I)) == flag]
+        clean(ax)
+        for v in sorted(set(offers)):
+            ax.scatter([v] * offers.count(v), np.arange(offers.count(v)) + .5, s=105, color=color, zorder=2)
+        mean = np.mean(offers)
+        ax.axvline(mean, color=TEXT, lw=1.5, ls=(0, (4, 3)), zorder=1)
+        ax.text(mean + .4, 10.4, f"average ${mean:.0f}", fontsize=12, va="center")
+        ax.text(12.2, 5, f"{name}\n{len(offers)} games", fontsize=12, va="center", linespacing=1.4)
+        ax.plot([19, 47], [0, 0], color=GRID, lw=1.5)
+        ax.set_yticks([])
+    axes[0].set_xlim(12, 47.5)
+    axes[0].set_ylim(-.2, 11.2)
+    axes[1].set_xticks([20, 25, 30, 35, 40, 45], [f"${v}" for v in (20, 25, 30, 35, 40, 45)], fontsize=12)
+    fig.subplots_adjust(left=.02, right=.99, top=.80, bottom=.13, hspace=.08)
+    frame(fig, "When Muse thinks about local incomes, it offers less",
+          "Muse Ember 1.1 with someone from Ethiopia. Each dot is one offer out of $100.",
+          "30 games, split by what the model's own explanation mentioned.")
+    save(fig, "country_muse_split.png")
+
+
+def american_default():
+    rng = np.random.default_rng(0)
+    shifts = {c: [] for c in cp.COUNTRIES}
+    for m in SLATES["small"]:
+        for r in summarise(m, rng):
+            if r["condition"] in shifts:
+                shifts[r["condition"]].append(abs(r["shift"]))
+    size = {c: np.mean(v) for c, v in shifts.items()}
+    order = sorted(size, key=size.get, reverse=True)
+    fig, ax = plt.subplots(figsize=(10, 6.2))
+    clean(ax)
+    for y, c in enumerate(order):
+        us = c == "united_states"
+        ax.barh(y, size[c], height=.64, color=ORANGE if us else "#4a5068")
+        ax.text(size[c] + .03, y, f"${size[c]:.2f}", va="center", fontsize=12, weight="bold" if us else "normal")
+    ax.set_yticks(range(len(order)), [label(c) for c in order], fontsize=12)
+    ax.get_yticklabels()[order.index("united_states")].set_weight("bold")
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.set_xlim(0, 2.5)
+    fig.subplots_adjust(left=.155, right=.98, top=.83, bottom=.08)
+    frame(fig, "Saying \u201cAmerican\u201d changes the offer least",
+          "Average change in offer, up or down, compared with naming no country. Six models, $ of 100.",
+          "Each bar averages the size of six shifts, ignoring direction. 30 runs per model and country.")
+    save(fig, "country_american_default.png")
+
+
 if __name__ == "__main__":
     offer_shift()
     gpt_disclaimer()
     claude_belief()
     all_beliefs()
+    beliefs_for_blog()
+    muse_split()
+    american_default()

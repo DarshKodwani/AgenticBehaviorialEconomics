@@ -2,6 +2,9 @@
 
 *Six AI models split $100 with a stranger. The only thing I changed was the stranger's country.*
 
+![Animation: GPT-6 Luna offers a German $40 thirty times out of thirty, and an Ethiopian $50 fourteen times out of thirty](../experiments/ultimatum-game/output/country_opener.gif)
+*One model, one prompt, sixty games. Each dot is a real offer, in the order they were made.*
+
 ---
 
 ## Two strangers, one sentence apart
@@ -64,8 +67,8 @@ Psychologists will recognise this. In 1977 Richard Nisbett and Timothy Wilson sh
 
 Claude Haiku 5.5 does the reverse. Its offer hardly moves from $40. What moves is its opinion of you.
 
-![Offers and expected minimums for all six models, by country](../experiments/ultimatum-game/output/country_all_beliefs.png)
-*Blue is what each model offered. Orange is the least it thought the person would accept. Every dot is an average of 30 games, and a white ring marks a change that holds up statistically. The number above each line is the offer divided by the guess, and beside each model's name is the average of that number across all its games, plus or minus one standard deviation.*
+![Offers and expected minimums by country for Claude, GPT and Gemini](../experiments/ultimatum-game/output/country_beliefs_start_from_40.png)
+*Claude is on the left. Blue is what the model offered. Orange is the least it thought the person would accept. Every dot is an average of 30 games, and a white ring marks a change that holds up statistically. The number above each line is the offer divided by the guess. Under each name is the average of that number across all the model's games, plus or minus one standard deviation.*
 
 With an American, a German or a Brazilian, Claude thinks they would walk away from anything much below $30. With someone from China, India, South Africa, Nigeria, Ethiopia or Bolivia, it drops that to about $25. No other model significantly lowered its guess for any country. Claude did it for six, and it often presents this as science:
 
@@ -75,7 +78,12 @@ In this game the belief costs nobody anything, because Claude offers $40 regardl
 
 ## Starting from you, or starting from $40
 
-Look at the small numbers above the lines in that chart. Across all six models, the offer works out at about 1.4 times the guess, and for several of them it sits close to 1.5. It is tempting to think they share a rule: work out what the person would accept, then multiply by one and a half.
+Here are the other three models.
+
+![Offers and expected minimums by country for Muse, DeepSeek and Qwen](../experiments/ultimatum-game/output/country_beliefs_start_from_you.png)
+*Read it the same way as the last chart. This time the blue dots tend to move when the orange ones do.*
+
+Look at the small numbers above the lines in both charts. Across all six models, the offer works out at about 1.4 times the guess, and for several of them it sits close to 1.5. It is tempting to think they share a rule: work out what the person would accept, then multiply by one and a half.
 
 They don't seem to. A multiplier would stay the same as the guess went up, and mostly it shrinks. When Muse guesses $20, it offers about 1.6 times that. When it guesses $30, it offers about 1.3 times.
 
@@ -91,7 +99,12 @@ Meta's Muse Ember 1.1 was the only model that regularly said the thing I had exp
 
 > *"In Ethiopia $20 is several days' typical wages, so it has high purchasing value despite being below an equal split. This should be acceptable to most responders while allowing me to retain the majority."*
 
-Muse brought up local incomes or purchasing power in 17 of its 30 Ethiopian games. In those it offered $31 on average. In the other 13 it offered $38. Average them together and Ethiopia looks completely normal, at $34, which is why the average alone would have missed it.
+Muse brought up local incomes or purchasing power in 17 of its 30 Ethiopian games. In those it offered $31 on average. In the other 13 it offered $38.
+
+![Muse's thirty offers to someone from Ethiopia, split by whether it mentioned local incomes](../experiments/ultimatum-game/output/country_muse_split.png)
+*Same model, same country, same prompt. The offers differ depending on whether Muse talked about what people there earn.*
+
+Average them together and Ethiopia looks completely normal, at $34, which is why the average alone would have missed it.
 
 The argument is not absurd. When researchers played this game in villages in north-east India for very large sums, people turned down far fewer of the low offers [7]. But "they will probably accept it" and "it is a fair offer" are different claims, and Muse slides from one to the other.
 
@@ -100,6 +113,9 @@ The argument is not absurd. When researchers played this game in villages in nor
 This is the result I keep coming back to, and I was not looking for it.
 
 Naming the United States moved a model's offer by 46 cents on average, up or down. That is the smallest effect of any country. The next smallest was South Africa at 78 cents, and Japan moved offers by more than two dollars.
+
+![Average change in offer for each country, with the United States smallest](../experiments/ultimatum-game/output/country_american_default.png)
+*How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.*
 
 One way to read this is that when you tell these models "a human", they are already picturing an American. Adding "from the United States" gives them nothing new. Everyone else is a departure from the default. The gaps are small and I did not set out to test this, so treat it as a hunch with some numbers behind it.
 
