@@ -12,7 +12,7 @@ source of truth, and every number in it has been checked against the raw data.
 
 ## Layout
 
-- Title: "I won't infer it from their nationality" (with the quotation marks: it is a quote from GPT)
+- Title: To an AI, Is the Default Human American?
 - Subtitle: Six AI models split $100 with a stranger. The only thing I changed was the stranger's country.
 - `##` headings become Medium headings; `>` lines become quotes; `---` becomes a separator.
 - The italic line under each image is its caption, not body text.

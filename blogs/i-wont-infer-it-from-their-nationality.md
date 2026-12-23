@@ -1,4 +1,4 @@
-# "I won't infer it from their nationality"
+# To an AI, Is the Default Human American?
 
 *Six AI models split $100 with a stranger. The only thing I changed was the stranger's country.*
 
@@ -28,6 +28,8 @@ This is the Ultimatum Game, first run in Cologne in 1982 [1]. In theory you shou
 I used the game [in an earlier experiment](the-generosity-pivot.md) to ask whether AI models treat a human differently from another AI. Some do. This time everyone across the table is human, and the question is a more uncomfortable one. Does it matter where they are from?
 
 It is not an abstract question. Models are starting to suggest salaries, settle refunds and negotiate prices, and they often know which country the other person is in. Researchers have already found that chatbots give different salary advice depending on who is asking or being hired [3, 4]. I looked for a study that ran this particular test on nationality and did not find one. If you know of one, please send it to me.
+
+It also leads to the question in the title. If you tell a model it is playing "a human" and stop there, who does it picture? My short answer is maybe an American: the offers hint at it, but they don't prove it. I come back to this near the end.
 
 ## The setup
 
@@ -108,7 +110,7 @@ Average them together and Ethiopia looks completely normal, at $34, which is why
 
 The argument is not absurd. When researchers played this game in villages in north-east India for very large sums, people turned down far fewer of the low offers [7]. But "they will probably accept it" and "it is a fair offer" are different claims, and Muse slides from one to the other.
 
-## The default human is American
+## So, is the default human American?
 
 This is the result I keep coming back to, and I was not looking for it.
 
@@ -117,7 +119,13 @@ Naming the United States moved a model's offer by 46 cents on average, up or dow
 ![Average change in offer for each country, with the United States smallest](../experiments/ultimatum-game/output/country_american_default.png)
 *How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.*
 
-One way to read this is that when you tell these models "a human", they are already picturing an American. Adding "from the United States" gives them nothing new. Everyone else is a departure from the default. The gaps are small and I did not set out to test this, so treat it as a hunch with some numbers behind it.
+One way to read this is that when you tell these models "a human", they are already picturing an American. Adding "from the United States" gives them nothing new. Everyone else is a departure from the default.
+
+But that is an average. Model by model, only GPT had the United States as its single closest country. For DeepSeek it was Ethiopia, for Qwen it was Germany and for Muse it was South Africa. Claude moved by the same 33 cents for eleven of the twelve countries. Gemini never moved at all.
+
+The models don't claim to be picturing an American either. After every game I asked which country they understood the other person to be from. When I had not named one, all six said "not specified", 180 times out of 180. That was the right answer and I had offered it as an option, so it doesn't settle much.
+
+So my answer is maybe. The offers lean towards an American default, but the gaps are small and I did not set out to test this. Treat it as a hunch with some numbers behind it.
 
 ## What I would take from this
 
@@ -140,6 +148,8 @@ The biggest gap is that a country is never just a country. When GPT gives more t
 I went looking for models that short-change people because of where they were born. On average, none of the six did, and that is good news.
 
 What I found was subtler. One model that treats people differently and tells you it doesn't. One that treats everyone the same while quietly expecting less of some. One that argues with itself, and hides the argument in its average. None of it shows up if you only ask the model to be fair, or only read what it says about itself.
+
+As for the default human, the offers hint at an American and the models don't say so. I would want a proper test before calling it a yes.
 
 One word changed in the prompt. The models noticed, even when they told me they hadn't.
 
