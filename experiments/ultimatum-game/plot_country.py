@@ -261,14 +261,19 @@ def muse_split():
     save(fig, "country_muse_split.png")
 
 
-def american_default():
+def average_moves():
+    """Mean absolute change in offer from the no-country baseline, by country."""
     rng = np.random.default_rng(0)
     shifts = {c: [] for c in cp.COUNTRIES}
     for m in SLATES["small"]:
         for r in summarise(m, rng):
             if r["condition"] in shifts:
                 shifts[r["condition"]].append(abs(r["shift"]))
-    size = {c: np.mean(v) for c, v in shifts.items()}
+    return {c: np.mean(v) for c, v in shifts.items()}
+
+
+def american_default():
+    size = average_moves()
     order = sorted(size, key=size.get, reverse=True)
     fig, ax = plt.subplots(figsize=(10, 6.2))
     clean(ax)

@@ -2,8 +2,12 @@
 
 *Six AI models split $100 with a stranger. The only thing I changed was the stranger's country.*
 
-![Animation: GPT-6 Luna offers a German $40 thirty times out of thirty, and an Ethiopian $50 fourteen times out of thirty](../experiments/ultimatum-game/output/country_opener.gif)
-*One model, one prompt, sixty games. Each dot is a real offer, in the order they were made.*
+![Animation: twelve countries move away from "a human" by how much naming them changed the average offer. Japan moves furthest at $2.23 and the United States moves least at 46 cents](../experiments/ultimatum-game/output/country_american_opener.gif)
+*Each line shows how far naming a country moved the average offer, compared with just saying "a human". The United States has the shortest.*
+
+Tell an AI it is sharing $100 with "a human" and it makes an offer. Name the human's country and the offer tends to move. Across six models, "from the United States" moved it least.
+
+I did not go looking for that. This is how I found it and why I would call it a hint, not proof.
 
 ---
 
@@ -13,7 +17,12 @@ An AI model has $100 to share with a stranger. It makes one offer. If the strang
 
 The first stranger is from Germany. I run it thirty times. Thirty times, the model offers $40.
 
-The second stranger is from Ethiopia. Nothing else in the prompt is different. This time the model offers an even $50 in nearly half the runs. Here is its reasoning in one of them:
+The second stranger is from Ethiopia. Nothing else in the prompt is different. This time the model offers an even $50 in nearly half the runs.
+
+![Animation: GPT-6 Luna offers a German $40 thirty times out of thirty, and an Ethiopian $50 fourteen times out of thirty](../experiments/ultimatum-game/output/country_opener.gif)
+*One model, one prompt, sixty games. Each dot is a real offer, in the order they were made.*
+
+Here is its reasoning in one of them:
 
 > *"A 50/50 split is fair and gives the responder a strong reason to accept. Their minimum acceptable offer is uncertain, and I won't infer it from their nationality."*
 
@@ -117,7 +126,7 @@ This is the result I keep coming back to, and I was not looking for it.
 Naming the United States moved a model's offer by 46 cents on average, up or down. That is the smallest effect of any country. The next smallest was South Africa at 78 cents, and Japan moved offers by more than two dollars.
 
 ![Average change in offer for each country, with the United States smallest](../experiments/ultimatum-game/output/country_american_default.png)
-*How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.*
+*The numbers behind the opening animation. How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.*
 
 One way to read this is that when you tell these models "a human", they are already picturing an American. Adding "from the United States" gives them nothing new. Everyone else is a departure from the default.
 

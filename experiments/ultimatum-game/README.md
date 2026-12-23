@@ -153,8 +153,9 @@ Shifts are against each model's no-country baseline, Holm-corrected p < 0.05.
 - **Caution on Muse:** the fictional country alone raised its offer by $4.6, so
   its shifts partly reflect a country being named at all.
 
-Figures: `python plot_country.py`; opening animation:
-`python animate_country_opener.py` (needs ffmpeg). Write-up:
+Figures: `python plot_country.py`; animations (need ffmpeg):
+`python animate_american_default.py` (blog opener) and
+`python animate_country_opener.py`. Write-up:
 `blogs/i-wont-infer-it-from-their-nationality.md`.
 
 The belief, between-country and GDP tests were added after the data were in, so
