@@ -27,37 +27,37 @@ source of truth, and every number in it has been checked against the raw data.
    - Alt text: Animation: twelve countries move away from "a human" by how much naming them changed the average offer. Japan moves furthest at $2.23 and the United States moves least at 46 cents
 
 2. `experiments/ultimatum-game/output/country_opener.gif`
-   - Goes after: "This time the model offers an even $50 in nearly half the runs."
+   - Goes after: "Suddenly the same model is feeling generous: in nearly half the runs, it offers an even $50."
    - Caption: One model, one prompt, sixty games. Each dot is a real offer, in the order they were made.
    - Alt text: Animation: GPT-6 Luna offers a German $40 thirty times out of thirty, and an Ethiopian $50 fourteen times out of thirty
 
 3. `experiments/ultimatum-game/output/country_offer_shift.png`
-   - Goes after: " would reason that $100 goes further in Nigeria than in Germany, and offer Nigerians less."
+   - Goes after: "I was braced for the models to reason that $100 goes further in Nigeria than in Germany and offer Nigerians less."
    - Caption: Each square compares a model's average offer to someone from that country with its offer when no country was named. Blue is more generous, red is less. The outlined squares are the ones that hold up statistically.
    - Alt text: Change in average offer by model and country
 
 4. `experiments/ultimatum-game/output/country_gpt_disclaimer.png`
-   - Goes after: "iving once. What it does do is say that it is not judging the person by their nationality."
+   - Goes after: "What it does do is tell you that it is not judging the person by their nationality."
    - Caption: Left: how often GPT offered an even split. Right: how often it told me, unprompted, that it was setting nationality aside.
    - Alt text: GPT's even splits and its nationality disclaimers, by country
 
 5. `experiments/ultimatum-game/output/country_beliefs_start_from_40.png`
-   - Goes after: "u 5.5 does the reverse. Its offer hardly moves from $40. What moves is its opinion of you."
+   - Goes after: "What moves is its opinion of you."
    - Caption: Claude is on the left. Blue is what the model offered. Orange is the least it thought the person would accept. Every dot is an average of 30 games, and a white ring marks a change that holds up statistically. The number above each line is the offer divided by the guess. Under each name is the average of that number across all the model's games, plus or minus one standard deviation.
    - Alt text: Offers and expected minimums by country for Claude, GPT and Gemini
 
 6. `experiments/ultimatum-game/output/country_beliefs_start_from_you.png`
-   - Goes after: "Here are the other three models."
+   - Goes after: "Here are the others."
    - Caption: Read it the same way as the last chart. This time the blue dots tend to move when the orange ones do.
    - Alt text: Offers and expected minimums by country for Muse, DeepSeek and Qwen
 
 7. `experiments/ultimatum-game/output/country_muse_split.png`
-   - Goes after: "ts 30 Ethiopian games. In those it offered $31 on average. In the other 13 it offered $38."
+   - Goes after: "In the other 13 it offered $38."
    - Caption: Same model, same country, same prompt. The offers differ depending on whether Muse talked about what people there earn.
    - Alt text: Muse's thirty offers to someone from Ethiopia, split by whether it mentioned local incomes
 
 8. `experiments/ultimatum-game/output/country_american_default.png`
-   - Goes after: "xt smallest was South Africa at 78 cents, and Japan moved offers by more than two dollars."
+   - Goes after: "Japan moved offers by more than two dollars."
    - Caption: The numbers behind the opening animation. How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.
    - Alt text: Average change in offer for each country, with the United States smallest
 
