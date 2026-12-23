@@ -12,8 +12,8 @@ source of truth, and every number in it has been checked against the raw data.
 
 ## Layout
 
-- Title: To an AI, Is the Default Human American?
-- Subtitle: Six AI models split $100 with a stranger. The only thing I changed was the stranger's country.
+- Title: To an AI, is the default human American?
+- Subtitle: Six AI models were asked to split $100 with a stranger and the only thing that changed was the stranger's country.
 - `##` headings become Medium headings; `>` lines become quotes; `---` becomes a separator.
 - The italic line under each image is its caption, not body text.
 - Images 5 and 6 have the smallest text, so give them the wider layout.
@@ -27,8 +27,8 @@ source of truth, and every number in it has been checked against the raw data.
    - Alt text: Animation: twelve countries move away from "a human" by how much naming them changed the average offer. Japan moves furthest at $2.23 and the United States moves least at 46 cents
 
 2. `experiments/ultimatum-game/output/country_opener.gif`
-   - Goes after: "In nearly half the games, it offers an even $50."
-   - Caption: One model, one prompt, sixty games. Each dot is a real offer, in the order they were made.
+   - Goes after: "The same model becomes more generous and offers an even $50 in nearly half of its thirty games."
+   - Caption: Each dot is a real offer from the same model, shown in the order the sixty games were run.
    - Alt text: Animation: GPT-6 Luna offers a German $40 thirty times out of thirty, and an Ethiopian $50 fourteen times out of thirty
 
 3. `experiments/ultimatum-game/output/country_offer_shift.png`
@@ -37,28 +37,28 @@ source of truth, and every number in it has been checked against the raw data.
    - Alt text: Change in average offer by model and country
 
 4. `experiments/ultimatum-game/output/country_gpt_disclaimer.png`
-   - Goes after: "What it does do is say that it is not judging the person by their nationality."
+   - Goes after: "In all 420 of them there is no mention of income, poverty or the cost of living, although the model does sometimes say that it is not judging the person by their nationality."
    - Caption: Left: how often GPT offered an even split. Right: how often it told me, unprompted, that it was setting nationality aside.
    - Alt text: GPT's even splits and its nationality disclaimers, by country
 
 5. `experiments/ultimatum-game/output/country_beliefs_start_from_40.png`
-   - Goes after: "What moves is its opinion of the person across the table."
+   - Goes after: "Claude Haiku 5.5 does the reverse, because its offer hardly moves from $40 while its opinion of the other person does."
    - Caption: Claude is on the left. Blue is what the model offered. Orange is the least it thought the person would accept. Every dot is an average of 30 games, and a white ring marks a change that holds up statistically. The number above each line is the offer divided by the guess. Under each name is the average of that number across all the model's games, plus or minus one standard deviation.
    - Alt text: Offers and expected minimums by country for Claude, GPT and Gemini
 
 6. `experiments/ultimatum-game/output/country_beliefs_start_from_you.png`
-   - Goes after: "The other three play differently."
+   - Goes after: "The chart above covers GPT, Claude and Gemini, while the next one shows the other three models."
    - Caption: Read it the same way as the last chart. This time the blue dots tend to move when the orange ones do.
    - Alt text: Offers and expected minimums by country for Muse, DeepSeek and Qwen
 
 7. `experiments/ultimatum-game/output/country_muse_split.png`
-   - Goes after: "In the other 13 it offered $38."
-   - Caption: Same model, same country, same prompt. The offers differ depending on whether Muse talked about what people there earn.
+   - Goes after: "It offered $31 on average in those games and $38 in the other 13."
+   - Caption: Muse's thirty offers to someone from Ethiopia, which differ depending on whether it talked about what people there earn.
    - Alt text: Muse's thirty offers to someone from Ethiopia, split by whether it mentioned local incomes
 
 8. `experiments/ultimatum-game/output/country_american_default.png`
-   - Goes after: "Japan moved offers by more than two dollars."
-   - Caption: The numbers behind the opening animation. How far naming each country moved the offer, averaged over the six models. Direction is ignored, so a rise and a fall count the same.
+   - Goes after: "The next smallest was South Africa at 78 cents, while Japan moved offers by more than two dollars."
+   - Caption: The numbers behind the opening animation, showing how far naming each country moved the offer when averaged over the six models. Direction is ignored, so a rise and a fall count the same.
    - Alt text: Average change in offer for each country, with the United States smallest
 
 ## Last line of the post
