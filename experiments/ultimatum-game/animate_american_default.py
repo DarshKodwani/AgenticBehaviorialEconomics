@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FFMpegWriter, FuncAnimation
+from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
 
 from plot_country import BG, DIM, GRID, ORANGE, OUT, TEXT, average_moves, label
 
@@ -19,6 +20,7 @@ US_PAUSE, US_FLY = 14, 26                          # the last move is slower
 W, H, PX = 1000, 620, 178                          # canvas, pixels per dollar
 CX, CY = 500, 78                                   # position of "a human"
 GREY = "#8088a8"
+FLAGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "flags")
 # Degrees from the right. Longer arms sit nearer the top, so the labels stay apart.
 ANGLE = {"south_africa": 171, "germany": 158, "egypt": 145, "ethiopia": 131, "turkey": 117, "japan": 103,
          "india": 9, "brazil": 23, "china": 37, "nigeria": 52, "bolivia": 68, "united_states": 90}
@@ -62,10 +64,14 @@ def main():
                         solid_capstyle="round")
         dot, = ax.plot([], [], "o", ms=17 if us else 12, color=colour, zorder=5 if us else 3)
         side = 0 if us else np.sign(np.cos(a)) if abs(np.cos(a)) > .3 else 0
-        text = ax.text(0, 0, f"{label(c)}  ${moves[c]:.2f}", fontsize=14 if us else 12, color=ORANGE if us else TEXT,
-                       weight="bold" if us else "normal", va="center", zorder=6,
-                       bbox=dict(facecolor=BG, edgecolor="none", pad=2, alpha=.85) if us else None,
-                       ha={0: "center", 1: "left", -1: "right"}[side])
+        # Flag, name and amount travel together as one label
+        flag = OffsetImage(plt.imread(os.path.join(FLAGS, c + ".png")), zoom=.30 if us else .235)
+        name = TextArea(f"{label(c)}  ${moves[c]:.2f}", textprops=dict(
+            fontsize=14 if us else 12, color=ORANGE if us else TEXT, weight="bold" if us else "normal"))
+        text = AnnotationBbox(HPacker(children=[flag, name], align="center", pad=0, sep=5), (0, 0), pad=.15,
+                              box_alignment=({0: .5, 1: 0, -1: 1}[side], .5), frameon=us, zorder=6,
+                              bboxprops=dict(facecolor=BG, edgecolor="none", alpha=.85))
+        ax.add_artist(text)
         arms[c] = (a, line, dot, text, side)
     ax.plot([CX], [CY], "o", ms=20, color=TEXT, zorder=7)
     ax.text(CX, CY - 28, "\u201ca human\u201d", fontsize=14, weight="bold", color=TEXT, ha="center", va="center")
@@ -80,9 +86,8 @@ def main():
             dot.set_data([x], [y])
             for s in (line, dot):
                 s.set_visible(p > 0)
-            text.set_position((x + side * 14, y + (0 if side else 27 if c == "united_states" else 22)))
-            text.set_alpha(min(max(2 * p - 1, 0), 1))
-            text.set_visible(p > .5)
+            text.xybox = text.xy = (x + side * 16, y + (0 if side else 28 if c == "united_states" else 23))
+            text.set_visible(p > .4)
         return []
 
     if os.environ.get("STILL"):
@@ -94,7 +99,7 @@ def main():
     anim.save(mp4, writer=FFMpegWriter(fps=FPS, extra_args=["-pix_fmt", "yuv420p", "-crf", "16"]))
     plt.close(fig)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-vf",
-                    "split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none", "-loop", "0", gif], check=True)
+                    "split[a][b];[a]palettegen=max_colors=192[p];[b][p]paletteuse=dither=none", "-loop", "0", gif], check=True)
     print(f"{total / FPS:.1f}s", {os.path.basename(f): f"{os.path.getsize(f) // 1024} KB" for f in (mp4, gif)})
 
 
