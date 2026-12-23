@@ -1,4 +1,4 @@
-# To an AI, is the default human American?
+# Is the default human American for an AI?
 
 *Six AI models were asked to split $100 with a stranger and the only thing that changed was the stranger's country.*
 
