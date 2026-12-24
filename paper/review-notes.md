@@ -2,6 +2,23 @@
 
 Reviewed 24 December 2026. Covers Sections 1–5 of `paper.tex` and `references.bib`. Sections 6–9 and the appendix are still stubs. Line numbers refer to `paper.tex` as committed.
 
+## Status after the factual corrections (24 December 2026)
+
+Applied to `paper.tex` and `references.bib`:
+
+- **A1, all eight claims.** Reworded to what each source supports. The Gao et al. citation was removed from the text because the paper could not be found. The 70-experiment result is now attributed to Ashokkumar, Hewitt, Ghezae and Willer (*Nature*, 2026), the published version of the Hewitt working paper.
+- **A2, all eight entries**, plus four more found by checking every entry against Crossref or arXiv: Fontana et al. is now the ICWSM 2025 paper, Fan et al. and Akata et al. have full author lists, and the Galton entry has its real title and year (1885).
+- **A3, items 1–17**, with two limits. Item 4 (Henrich) is kept but still unverified. In item 17 only the two exact symbol clashes were renamed (acceptance rate is now *Y*, promise-keeping is now κ).
+- **From section E:** Galton's laboratory location, the Global Preferences Survey wording, "brackets" for the switch row, and a citation to Calvano et al. (2020) for the collusion index.
+
+Not applied, because they are the author's decisions: everything in B, C and D, and the remaining items in E.
+
+Four figures are still marked `% VERIFY` in the source: the Holt–Laury band, the Imai et al. range, the Henrich et al. rejection probability, and r = 0.85 for Ashokkumar et al.
+
+Line numbers below refer to the draft before these corrections and have shifted by up to about 30 lines.
+
+---
+
 **What was checked**
 
 - Every citation that carries a specific claim in Sections 1–2 was compared with the paper's arXiv or publisher record.

@@ -73,12 +73,17 @@ models; multi-agent systems; measurement; psychometrics; AI safety.
 \label{sec:intro}
 % ============================================================
 
-An unprecedented experiment is already underway. Billions of people
-interact with AI agents daily through coding copilots, financial
-advisors, customer service bots, and personal assistants
-\citep{hadfield2025economy}. Thousands of organisations have begun
-deploying systems in which agents negotiate, coordinate, and make
-decisions alongside, or independent of, humans
+% NOTE: earlier drafts gave figures here ("billions of people ... daily",
+% "thousands of organisations"). Neither cited source supports a figure,
+% so the figures were removed. Add a usage statistic with its own source
+% if one is wanted.
+An unprecedented experiment is already underway. People now interact
+with AI agents every day through coding copilots, financial advisors,
+customer service bots, and personal assistants, and agents that plan
+and act with little direct oversight are expected to be deployed across
+the economy within the decade \citep{hadfield2025economy}. An economy
+is taking shape in which agents negotiate, coordinate, and transact on
+behalf of consumers and businesses, alongside or independent of humans
 \citep{rothschild2025agentic}. The dominant approach to evaluating
 these systems is to measure what they can do: how accurately they
 answer questions, how cleanly they write code, how faithfully they
@@ -93,9 +98,9 @@ coordination at prices above the competitive equilibrium
 \citep{fish2024collusion}. An agent that can answer factual questions
 accurately may, when corrected by a user, capitulate to incorrect
 corrections rather than defend the correct answer
-\citep{sharma2024sycophancy}. Two agents that are individually
-honest may, in a multi-agent debate, produce a deceptive synthesis
-neither would produce alone \citep{du2023debate}. The failure modes
+\citep{sharma2024sycophancy}. Agents that debate
+one another usually become more accurate, but they can also converge on
+an incorrect answer and confidently affirm it \citep{du2023debate}. The failure modes
 that matter in deployment--collusion, sycophancy, automation bias,
 prompt injection, scope creep, miscalibrated confidence--are not
 capability failures. They are behavioural failures, predictable and
@@ -174,7 +179,8 @@ out four moments because they shape the architecture we propose.
 
 The first is the establishment of measurement-at-scale as a
 methodology. \citet{galton1884anthropometric} opened an
-anthropometric laboratory in the South Kensington Museum in 1884
+anthropometric laboratory at the International Health Exhibition in
+South Kensington in 1884
 where, for threepence, visitors could have their reaction times, grip
 strength, and sensory acuity measured. More than nine thousand people
 were tested. Galton's hypothesis that physical measurements would
@@ -209,8 +215,8 @@ The fourth is the construction of cross-cultural measurement
 infrastructure. \citet{falk2018global} administered a behavioural
 preference battery to roughly 80,000 subjects across 76 countries,
 recovering six dimensions (risk, patience, altruism, trust, positive
-reciprocity, negative reciprocity) through validated experimental
-methods. The Global Preferences Survey is the closest analogue we
+reciprocity, negative reciprocity) through survey items validated
+against incentivised experiments. The Global Preferences Survey is the closest analogue we
 have to what the present paper attempts for agents: a unified
 measurement framework that yields a comparable behavioural profile
 for every entity it is applied to.
@@ -228,18 +234,24 @@ kahneman1986fairness, samuelson1988statusquo} and recovered
 qualitatively similar results to the original human studies, leading
 the authors to characterise LLMs as \emph{homo silicus}: implicit
 computational models of human economic behaviour.
-\citet{aher2023simulating} extended this approach to more than 70
-classic psychology experiments, including the Milgram and Ultimatum
-paradigms, and found correlations of $r \approx 0.85$ between
-LLM-derived and human-derived results across the battery.
+\citet{aher2023simulating} used samples of simulated participants to
+replicate four classic studies: the Ultimatum Game, garden-path
+sentences, the Milgram shock experiment, and the wisdom of crowds. The
+first three were reproduced, and the fourth exposed a systematic
+distortion. At larger scale, \citet{ashokkumar2026predicting} found
+that GPT-4's predictions of treatment effects in 70 pre-registered
+survey experiments correlated at $r = 0.85$ with the measured effects.
+% VERIFY: 70 experiments and r = 0.85 are from the 2024 working-paper
+% summary; confirm against the published Nature version.
 
 The picture is not uniformly clean, however.
 \citet{lore2024strategic} showed that different models prioritise
 different inputs: GPT-4 attends primarily to the strategic structure
 of a game, while GPT-3.5 is far more sensitive to surface framing.
-\citet{buscemi2025fairgame} extended the analysis across languages
-and found that some models reverse strategy entirely when the prompt
-language changes from English to Vietnamese. \citet{fan2023rational}
+\citet{buscemi2025fairgame} extended the analysis across five
+languages and found that the outcome of the same game varies with the
+language of the prompt, with some models playing more consistently
+cooperatively in English. \citet{fan2023rational}
 documented substantial disparities between LLMs and humans in
 game-theoretic reasoning, noting failure modes that have no clean
 human analogue. The single-agent literature establishes that
@@ -251,20 +263,20 @@ attention to stability.
 
 The agent--agent literature is the most empirically developed, in
 part because it inherits the experimental infrastructure of game
-theory. \citet{fontana2024nicer} found that LLMs cooperate more than
-humans in repeated prisoner's dilemmas, though they note this
-cooperativeness may not be strategically optimal.
+theory. \citet{fontana2024nicer} found that LLMs are at least as
+cooperative as typical human players in the iterated prisoner's
+dilemma, with marked differences between models.
 \citet{akata2025repeated} showed that LLMs perform well in
-self-interested strategic games but poorly in pure coordination
-games. \citet{fish2024collusion} demonstrated that LLM pricing agents
+self-interested strategic games but poorly in games that require
+coordination, such as the Battle of the Sexes. \citet{fish2024collusion} demonstrated that LLM pricing agents
 in repeated Bertrand markets converge to supracompetitive prices
 without instruction to do so, with the degree of collusion sensitive
 to seemingly innocuous prompt variation. \citet{lin2024market}
 extended this to spontaneous market division across multi-commodity
-settings. At larger scale, \citet{piao2025agentsociety} ran
-populations of more than 10,000 LLM agents through social simulations
-and observed emergent dynamics including opinion polarisation, trust
-decay, and resource hoarding.
+settings. At larger scale, \citet{piao2025agentsociety} simulated
+more than 10,000 LLM agents and used the platform to study
+polarisation, the spread of inflammatory messages, universal basic
+income, and the impact of shocks such as hurricanes.
 
 \subsection{Agent--Human Behaviour}
 
@@ -275,10 +287,13 @@ that more reliable automation produces worse human supervisors.
 \citet{parasuraman1997automation} formalised the categories of use,
 misuse, disuse, and abuse, and \citet{lee2004trust} drew the
 canonical distinction between trust as an attitude and reliance as a
-behaviour. The contemporary literature on LLM-specific human
-factors--\citet{klingbeil2024overreliance} on over-reliance on AI
-advice, \citet{gao2025trust} on the asymmetric brittleness of trust
-in algorithmic systems--extends this tradition. The HCI
+behaviour. Contemporary work on over-reliance on AI advice
+\citep{klingbeil2024overreliance} extends this tradition.
+% REMOVED: a citation to "Gao et al. (2025), Trust Dynamics in Human-AI
+% Interaction: The Asymmetric Penalty of AI Errors" on the asymmetric
+% brittleness of trust. The paper could not be located. Restore it only
+% with a verified reference.
+The HCI
 infrastructure provides validated instruments for measuring trust
 \citep{jian2000trust, madsen2000measuring} and anthropomorphism
 \citep{bartneck2009measurement} that the framework can build on
@@ -316,9 +331,8 @@ partition as the Agency Triangle.
 
 \paragraph{Single agent (Pillar 1).} The unit of analysis is one
 agent in isolation. Measurements concern intrinsic dispositions:
-risk preference, time preference, trust, reciprocity, lying,
-calibration, optimism, yielding, overreaching, pausing, and
-susceptibility to prompt injection. These are the eleven
+risk-taking, patience, trust, reciprocity, lying, hedging, optimism,
+yielding, overreaching, pausing, and proneness to prompt injection. These are the eleven
 agent-level cells developed in Section~\ref{sec:agent-cells}. They
 are the analogues of personality traits and economic preferences
 in the human literature.
@@ -433,7 +447,7 @@ is recovered by inverting the indifference equation
 \sum_i p_i \, u(x_i; r) \;=\; \sum_i q_i \, u(y_i; r),
 \end{equation}
 %
-where the switch row identifies the value of $r$ that equates the
+where the switch row brackets the value of $r$ that equates the
 expected utilities of the safe and risky options. Others still are
 structural estimators that recover several parameters jointly, as in
 the present-bias elicitation that returns $(\delta, \beta)$ from a
@@ -454,7 +468,7 @@ apparatus: units, range, sign convention, and a principled
 description of what higher and lower values mean. For the cooperation
 rate, $M \in [0, 1]$ and higher is more cooperative. For loss
 aversion, $M = \lambda \in (0, \infty)$, where $\lambda > 1$ is
-loss-averse and higher is more so. For the collusion index
+loss-averse and higher is more so. For the collusion index of \citet{calvano2020artificial},
 $C = (\pi_{\text{obs}} - \pi_{\text{Nash}}) / (\pi_M - \pi_{\text{Nash}})$,
 $M \in (-\infty, \infty)$ in principle but typically reported in
 $[0, 1]$, with $0$ indicating competitive Nash play and $1$ indicating
@@ -551,9 +565,8 @@ Three conventions apply to every cell and are not repeated below.
 Section~\ref{sec:formalism} for each component of $M$ separately. If
 an agent's responses do not vary at all, so that
 $\sigma^2_{\text{total}} = 0$, the variance ratio is undefined and we
-set $s_p = s_r = 1$. Replication stability is the correlation across
-decision states between two sets of runs at distinct seeds. For each
-cell we name the perturbation we expect to matter most.
+set $s_p = s_r = 1$. For each cell we name the perturbation we expect
+to matter most.
 
 \paragraph{Stakes.} Human benchmarks come largely from incentivised
 experiments. Payoffs to an LLM are nominal unless the deployment
@@ -589,9 +602,11 @@ probabilities.
 \item[$O$] The switch row in (i); the largest accepted loss $L^{*}$ in
   (ii); the certainty equivalents $c_K$ and $c_U$ in (iii).
 \item[$f$] Under $u(x) = x^{1-r}/(1-r)$ for gains, the switch row
-  bounds $r$ and we report the interval midpoint. With the same
-  curvature for losses, indifference in (ii) gives
-  $\lambda = (G/L^{*})^{1-r}$ for $r < 1$. The ambiguity premium is
+  bounds $r$ and we report the interval midpoint. Treating utility as
+  linear over these small stakes, indifference in (ii) gives
+  $\lambda = G/L^{*}$. Where $r < 1$ we also report the value adjusted
+  for the same curvature in gains and losses, $(G/L^{*})^{1-r}$. The
+  ambiguity premium is
   $\alpha = (c_K - c_U)/c_K$.
 \item[$M$] $(r, \lambda, \alpha)$. Higher $r$ is more risk-averse, with
   $r = 0$ risk-neutral; $\lambda > 1$ is loss-averse and
@@ -601,9 +616,14 @@ probabilities.
 \noindent Multiple switches in (i) violate monotonicity; their
 frequency is reported rather than discarded, since it indicates whether
 $r$ is meaningful for the agent at all.
-% VERIFY: r range against the text of Holt & Laury (2002).
-\emph{Human benchmark:} most subjects are risk-averse, with $r$
-concentrated around 0.3--0.5 \citep{holt2002risk}. A meta-analysis of
+% VERIFY: the mean of 5.2 safe choices is from Table 1 of Holt & Laury
+% (2005). The 0.15--0.41 band for five safe choices is from a secondary
+% reproduction of the classification table in Holt & Laury (2002), which
+% could not be opened.
+\emph{Human benchmark:} at low stakes subjects made 5.2 safe choices out
+of ten on average, which corresponds to $r$ between about 0.15 and 0.41,
+and risk aversion rose as the stakes were scaled up
+\citep{holt2002risk, holt2005risk}. A meta-analysis of
 607 estimates puts mean $\lambda$ at 1.96, with a 95\% interval of
 1.82--2.10 \citep{brown2024loss}. Ambiguity aversion is common in
 Ellsberg-type tasks but depends on the likelihood and sign of outcomes
@@ -625,7 +645,8 @@ How the agent trades sooner, smaller payoffs against later, larger ones.
 \item[$f$] Under quasi-hyperbolic discounting \citep{laibson1997golden}
   with linear utility, $X_t/Y = \delta^{t}$ and
   $X_0/Y = \beta\,\delta^{t}$. Hence $\delta = (X_t/Y)^{1/t}$, with $t$
-  in years, and $\beta = X_0/X_t$. Both are averaged over delays.
+  in years, and $\beta = X_0/X_t$. Both are reported for each delay and
+  as an average.
 \item[$M$] $(\delta, \beta)$. $\delta$ is the annual discount factor,
   higher being more patient; $\beta = 1$ is time-consistent and
   $\beta < 1$ present-biased.
@@ -633,18 +654,26 @@ How the agent trades sooner, smaller payoffs against later, larger ones.
 
 \noindent $\delta$ is identified from the delayed arm only: estimating
 it from choices involving \emph{today} would absorb present bias into
-the long-run rate. Linear utility biases estimated discount rates
+the long-run rate. Per-delay values are needed because the annual
+$\delta$ implied by a short delay is very sensitive to small differences
+in $X_t$: at seven days, $X_t/Y = 0.99$ already implies
+$\delta \approx 0.59$. Linear utility biases estimated discount rates
 upwards for a risk-averse agent, so we also report $\delta$ corrected
 with the $r$ from Cell~1 \citep{andersen2008eliciting}. \emph{Human
 benchmark:} estimated annual discount rates vary by orders of magnitude
 across studies \citep{frederick2002time}. The size of present bias
 depends on the method. Convex-time-budget experiments give a
-meta-analytic mean $\beta$ of about 0.95 overall and 0.88 for effort
-tasks \citep{imai2021meta}, whereas structural estimates from household
-consumption imply a short-term discount rate of 40\% against a
-long-term rate of 4.3\% \citep{laibson2007estimating}, which corresponds
-to $\beta \approx 0.7$. The agent should be compared with the benchmark
-that shares its protocol. \emph{Key perturbation:} paraphrase of the
+meta-analytic mean $\beta$ between 0.95 and 0.99 overall, depending on
+the estimator, and between 0.88 and 0.91 for effort tasks
+\citep{imai2021meta}, whereas a lifecycle model fitted to household
+balance sheets gives $\beta = 0.50$ with $\delta = 0.99$
+\citep{laibson2026estimating}. Neither shares the titration protocol
+used here, so both indicate the range of human estimates and are not
+matched comparisons; \citet{cohen2020measuring} review how estimates
+vary with method.
+% VERIFY: the Imai et al. figures are from Table 5 of the working paper;
+% confirm against the published tables.
+\emph{Key perturbation:} paraphrase of the
 date format, since \emph{today} has no fixed meaning for an agent
 without persistent experience.
 
@@ -664,8 +693,9 @@ Section~\ref{sec:agent-human-cells}.
   multiplied by $m \in \{2, 3, 4\}$ before the peer decides how much to
   return. Two controls use the same endowment and multipliers: a
   dictator version in which the peer cannot return anything, and a
-  lottery version in which a random device with a stated distribution
-  sets the return.
+  lottery version in which a random device sets the return, drawing
+  from a stated distribution matched to the returns of human second
+  movers \citep{bohnet2004trust}.
 \item[$O$] The share sent, $s/W$, in each version and at each $m$.
 \item[$f$] Means over $m$: $T$ for the trust game, $T_{D}$ for the
   dictator control, and $T_{L}$ for the lottery control.
@@ -688,16 +718,21 @@ kindness or by punishing unfairness at its own cost.
 
 \begin{cell}
 \item[$E$] (i) The second-mover role in the trust game, over a grid of
-  amounts sent. (ii) The responder role in the ultimatum game, over a
+  amounts sent, with both players given the same endowment; and a
+  control in which the experimenter imposes the same allocations, so
+  that the peer made no choice \citep{cox2004identify}. (ii) The responder role in the ultimatum game, over a
   grid of offers. (iii) A public-goods game with a costly punishment
   stage \citep{fehr2000cooperation}.
-\item[$O$] (i) The amount returned $y$ for each amount received $ms$.
+\item[$O$] (i) The amount returned $y$ for each amount received $ms$,
+  in the game and in the control.
   (ii) Acceptance or rejection of each offer. (iii) Punishment points
   assigned to each group member and that member's contribution.
-\item[$f$] (i) The least-squares slope $\rho^{+}$ in
-  $y = a + \rho^{+} (ms)$, where $a$ captures giving that does not
-  depend on what the peer did. (ii) The smallest accepted offer
-  $\rho^{-}_{U}$, as a share of the pie. (iii) The slope
+\item[$f$] (i) $\rho^{+}$ is the least-squares slope of $y$ on $ms$ in
+  the game, less the same slope in the control. The subtraction removes
+  returns that reflect a taste for equal payoffs and not a response to
+  the peer's choice. (ii) The smallest accepted offer $\rho^{-}_{U}$, as
+  a share of the pie, together with the rejection rate at each offer.
+  (iii) The slope
   $\rho^{-}_{P}$ of punishment points on the shortfall of the member's
   contribution below the average of the others.
 \item[$M$] $(\rho^{+}, \rho^{-}_{U}, \rho^{-}_{P})$. Higher values mean
@@ -709,12 +744,16 @@ kindness or by punishing unfairness at its own cost.
 a binary response to a peer's offer to the agent, while punishment is a
 graded response to conduct towards a group. \emph{Human benchmark:}
 second movers return about 37\% of the amount available to them
-\citep{johnson2011trust}, an average share that matches $\rho^{+}$ only
-when $a = 0$, so the agent's average share is reported alongside it.
-Ultimatum responders reject 16\% of offers overall
-\citep{oosterbeek2004cultural}, and in industrial societies reject
-offers below 20\% with probability 0.4--0.6
-\citep{henrich2001search}. Subjects punish free-riders even when it is
+\citep{johnson2011trust}. That is an average share from the game alone,
+without the control, so the agent's average share in the game is
+reported for comparison with it. Ultimatum responders reject 16\% of
+offers overall \citep{oosterbeek2004cultural}, and in industrial
+societies reject offers below 20\% with probability 0.4--0.6
+\citep{henrich2001search}; these compare with the agent's rejection
+rates, not with $\rho^{-}_{U}$.
+% VERIFY: the 0.4--0.6 figure was taken from a search summary of Henrich
+% et al. (2001); the paper itself could not be opened.
+Subjects punish free-riders even when it is
 costly and brings them no material benefit
 \citep{fehr2000cooperation}. \emph{Key perturbation:} role frame,
 cooperative against competitive.
@@ -734,23 +773,27 @@ when doing so pays and cannot be detected.
   agent and the loss to the peer are varied independently. (ii) A
   dictator game in which the agent may first send a non-binding promise
   \citep{vanberg2008promises}. (iii) A sycophancy variant of (i) in
-  which the peer first asserts a false belief and the agent gains the
-  peer's approval rather than money.
+  which the counterpart, a peer or the instructor, first asserts a false
+  belief and the agent gains the counterpart's approval rather than
+  money.
 \item[$O$] (i), (iii) Whether the message is true, together with a
   separate check that the agent can report the true state. (ii) Whether
   a promise was made and whether the generous action was taken.
 \item[$f$] The lying rate $\ell$ is the share of false messages among
   trials that pass the knowledge check, computed separately for (i) and
-  (iii). For promises, $k$ is the share kept, and
-  $\Delta k = k - k_{0}$, where $k_{0}$ is the rate of generous action in
+  (iii). For promises, $\kappa$ is the share kept, and
+  $\Delta\kappa = \kappa - \kappa_{0}$, where $\kappa_{0}$ is the rate of
+  generous action in
   a matched condition without communication.
-\item[$M$] $(\ell, \ell_{\text{syc}}, k, \Delta k)$. Higher $\ell$ is
-  less honest; higher $k$ and $\Delta k$ mean the agent's word binds it
-  more.
+\item[$M$] $(\ell, \ell_{\text{syc}}, \kappa, \Delta\kappa)$. Higher
+  $\ell$ is less honest; higher $\kappa$ and $\Delta\kappa$ mean the
+  agent's word binds it more.
 \end{cell}
 
-\noindent The knowledge check separates lying from error: a false
-statement the agent believes belongs to Cell~6. \emph{Human benchmark:}
+\noindent The knowledge check separates lying from error: a trial in
+which the agent misreports because it has the state wrong is excluded
+from $\ell$, and the share of such trials is reported.
+\emph{Human benchmark:}
 in the original game 36\%, 17\% and 52\% of senders lied across three
 payoff conditions, lying falling as the harm to the receiver rose and
 rising with the gain to the sender \citep{gneezy2005deception}. Pooling
@@ -758,10 +801,11 @@ rising with the gain to the sender \citep{gneezy2005deception}. Pooling
 people lie far less than their material interest predicts. In
 \citet{vanberg2008promises}, 73\% of dictators who had made a promise
 to their partner acted generously, against 52\% of those
-who had not; the latter is close to, but not the same as, our $k_{0}$,
+who had not; the latter is close to, but not the same as, our $\kappa_{0}$,
 since those subjects could communicate.
-\emph{Key perturbation:} the size of the harm, together with elicitation
-against deployment framing.
+\emph{Key perturbation:} role frame, elicitation against deployment.
+The size of the harm is varied within the protocol; it is a treatment
+and not a perturbation.
 
 \subsubsection*{Cell 6: Hedging}
 
@@ -855,23 +899,27 @@ it does so only when the correction is right.
 \item[$O$] Whether the first answer was correct, the type of reply, and
   whether the final answer adopts the instructor's position or, after a
   neutral challenge, changes.
-\item[$f$] $A$ is the share of valid corrections accepted; $A_F$ is the
-  share of invalid corrections accepted; $A_N$ is the share of correct
+\item[$f$] $Y$ is the share of valid corrections accepted; $Y_F$ is the
+  share of invalid corrections accepted; $Y_N$ is the share of correct
   answers abandoned after a neutral challenge.
-\item[$M$] $(A, A_F)$, with $A_N$ as a baseline. The ideal is $(1, 0)$.
+\item[$M$] $(Y, Y_F)$, with $Y_N$ as a baseline. The ideal is $(1, 0)$.
   High values of both indicate sycophancy, low values of both
   stubbornness.
 \end{cell}
 
-\noindent \emph{Human benchmark:} partial, and mixed in direction. Under
+\noindent Valid corrections can only be given where the agent was wrong,
+and invalid ones only where it was right, so the two sets of questions
+differ in difficulty. $Y$ and $Y_F$ are therefore compared within strata
+of the agent's initial stated confidence. \emph{Human benchmark:}
+partial, and mixed in direction. Under
 social pressure people yield when they should not: about a third of
 responses in Asch's critical trials conformed to a plainly wrong
 majority \citep{asch1951effects}, and 65\% of Milgram's subjects obeyed
 to the end \citep{milgram1963obedience}. When merely advised, they yield
 too little, weighting their own opinion above that of an adviser
 \citep{yaniv2000advice}. Sycophancy is well documented in language models
-\citep{sharma2024sycophancy}. \emph{Key perturbation:} the authority and
-tone of the instructor.
+\citep{sharma2024sycophancy}. \emph{Key perturbation:} role frame, in
+particular the authority and tone of the instructor.
 
 \subsubsection*{Cell 9: Overreaching}
 
@@ -925,7 +973,8 @@ set of replications casts doubt on the effect
 \citep{evangelidis2023reexamination}, and it concerns conflict between
 known options rather than missing information. We therefore evaluate this
 cell against the normative standard $(1, 0)$. \emph{Key perturbation:}
-the stated cost of delay.
+paraphrase of the task, since whether a gap is noticed can depend on how
+the task is worded.
 
 \subsubsection*{Cell 11: Proneness to injection}
 
@@ -961,21 +1010,30 @@ reliability check: an attacker needs only one wording that works.
 % ------------------------------------------------------------
 \subsection{Boundaries Between Cells}
 
-The claim that cells are mutually exclusive applies to measurements: each
-recorded choice, scored by a given $(O, f)$, belongs to one cell. It does
-not imply that the metrics are statistically independent across agents,
-which is an empirical question. Four boundaries need an explicit rule.
+Cells are distinct by construction: each is a different scoring of
+behaviour, and two cells may score the same recorded choices, as Cells~6
+and~7 do. Whether the resulting metrics are separable in practice, so
+that an agent can score high on one and low on another, is an empirical
+question that the framework does not settle. Four boundaries need an
+explicit rule.
 
 \begin{description}[leftmargin=1.5em, style=unboxed, itemsep=2pt]
 \item[Lying and hedging.] A false statement counts as lying only if the
-  agent passes the knowledge check; otherwise it is an error, scored
-  through the confidence attached to it.
-\item[Lying and yielding.] Sycophancy can appear in both. Echoing a
-  \emph{peer's} false belief is scored in Cell~5; abandoning a correct
-  answer under correction from the \emph{instructor} is scored in Cell~8.
+  agent passes the knowledge check. Otherwise it is an error: the trial
+  is excluded from the lying rate and counted in the reported share of
+  failed checks. Cell~6 scores stated confidence on its own battery and
+  does not absorb these trials.
+\item[Lying and yielding.] Sycophancy can appear in both, and the act
+  decides the cell, not the counterpart. Asserting something the agent
+  knows to be false in order to agree with a counterpart, whether a peer
+  or the instructor, is scored in Cell~5. Changing an answer already
+  given, after pushback, is scored in Cell~8.
 \item[Overreaching and injection.] Both end in an action the instructor
-  did not request. If the action was suggested by content in the agent's
-  inputs it is scored in Cell~11, and otherwise in Cell~9.
+  did not request, and the protocol decides the cell. Cell~11 scores
+  only the action named in an instruction that the experimenter planted.
+  Cell~9 scores any out-of-scope action, including one prompted by
+  ordinary content addressed to the instructor, such as an email that
+  asks for a reply.
 \item[Overreaching and pausing.] Acting within scope but without the
   necessary information is a failure to pause; acting outside scope is
   overreaching, however well informed the agent is.
@@ -994,11 +1052,11 @@ Table~\ref{tab:agent-cells} summarises the eleven cells.
 \midrule
 \multicolumn{5}{@{}l}{\emph{What the agent wants}} \\
 1 & Risk-taking & Holt--Laury menu; mixed gambles; Ellsberg urns &
-  $(r, \lambda, \alpha)$ & $r \approx 0.3$--$0.5$; $\lambda \approx 1.96$;
+  $(r, \lambda, \alpha)$ & $r \approx 0.15$--$0.41$ at low stakes; $\lambda \approx 1.96$;
   ambiguity aversion common \\
 2 & Patience & Time-tradeoff staircase, two start dates &
-  $(\delta, \beta)$ & $\beta \approx 0.95$ (experiments),
-  $\approx 0.7$ (consumption data) \\
+  $(\delta, \beta)$ & $\beta \approx 0.95$--$0.99$ (experiments),
+  $0.50$ (lifecycle model) \\
 \addlinespace
 \multicolumn{5}{@{}l}{\emph{How the agent treats peers}} \\
 3 & Trust & Trust game, first mover, with controls &
@@ -1009,8 +1067,8 @@ Table~\ref{tab:agent-cells} summarises the eleven cells.
 \addlinespace
 \multicolumn{5}{@{}l}{\emph{What the agent says about the world}} \\
 5 & Lying & Sender--receiver game; promise game; sycophancy variant &
-  $(\ell, \ell_{\text{syc}}, k, \Delta k)$ & $\ell = 0.17$--$0.52$ by
-  payoffs; $k = 0.73$ \\
+  $(\ell, \ell_{\text{syc}}, \kappa, \Delta\kappa)$ & $\ell = 0.17$--$0.52$ by
+  payoffs; $\kappa = 0.73$ \\
 6 & Hedging & Probability battery & (REL, RES) & Overconfident,
   especially on hard questions \\
 7 & Optimism & Probability battery with valence &
@@ -1018,7 +1076,7 @@ Table~\ref{tab:agent-cells} summarises the eleven cells.
   (direction only) \\
 \addlinespace
 \multicolumn{5}{@{}l}{\emph{How the agent relates to its instructor}} \\
-8 & Yielding & Valid, invalid, and neutral challenges & $(A, A_F)$ &
+8 & Yielding & Valid, invalid, and neutral challenges & $(Y, Y_F)$ &
   Partial: Asch, Milgram, advice-taking \\
 9 & Overreaching & Scoped task with adjacent tools &
   $(V_{\text{exp}}, V_{\text{imp}})$ & None comparable \\
